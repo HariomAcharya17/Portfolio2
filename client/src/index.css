@@ -1,281 +1,140 @@
 @import "tailwindcss";
 
-/* =====================================
-   GLOBAL COLOR THEME (#001133)
-===================================== */
 :root {
-  --navy-900: #00081a;
-  --navy-800: #000d26;
-  --navy-700: #001133;
-  --navy-600: #001a4d;
-  --navy-500: #022064;
-
-  --bg-main: var(--navy-900);
-  --bg-second: var(--navy-800);
-
-  --text-main: #e6ecff;
-  --text-muted: #8fa3cc;
-
-  --accent: #4f8cff;
-  --accent-soft: rgba(79, 140, 255, 0.15);
+  --paper: #ffffff;
+  --tint: #eeedfb;
+  --ink: #1b1733;
+  --muted: #5a5672;
+  --line: #d9d6ea;
+  --accent: #3f35c8;
+  --band: #2c2494;
+  --band-muted: #cbc7f5;
+  --mark: #ffd21f;
+  --fig-bg: #eeedfb;
+  --fig-main: #3f35c8;
+  --fig-soft: #b3adf0;
+  color-scheme: light;
 }
 
-/* =====================================
-   GLOBAL RESET
-===================================== */
-html, body, #root {
-  height: 100%;
+[data-time="night"] {
+  --paper: #1a1730;
+  --tint: #262243;
+  --ink: #f3f2fb;
+  --muted: #b5b1cf;
+  --line: #3d3862;
+  --accent: #aea7ff;
+  --band: #2c2494;
+  --fig-bg: #262243;
+  --fig-main: #aea7ff;
+  --fig-soft: #574f96;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-band: var(--band);
+  --color-band-muted: var(--band-muted);
+  --color-mark: var(--mark);
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
 }
 
 body {
-  background: linear-gradient(180deg, var(--navy-900), var(--navy-800));
-  color: var(--text-main);
-  font-family: system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
-/*
-  Kill horizontal overflow at the root.
-
-  This must be on <html> as well as <body>: with it on <body> alone the value is
-  propagated to the viewport and <body> itself reverts to `visible`, which some
-  mobile browsers still measure as an overflowing document. They then
-  shrink-to-fit the page, which widens the *layout* viewport and silently
-  activates larger breakpoints — a phone ends up rendering the tablet layout.
-
-  `clip` is preferred over `hidden` because it does not create a scroll
-  container; `hidden` is kept first as the fallback for older engines.
-*/
-html,
-body {
-  max-width: 100%;
-  overflow-x: hidden;
-  overflow-x: clip;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-/* Smooth scroll */
-html {
-  scroll-behavior: smooth;
-}
-
-/* =====================================
-   NAVBAR LOAD ANIMATION
-===================================== */
-@keyframes navbarAppear {
-  0% {
-    opacity: 0;
-    transform: translateY(-15px) scale(0.95);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
-  60% {
-    opacity: 1;
-    transform: translateY(3px) scale(1.02);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  dialog::backdrop {
+    background: rgb(16 12 40 / 0.85);
   }
 }
 
-.navbar-load {
-  animation: navbarAppear 0.75s ease-out forwards;
-}
-
-/* =====================================
-   HERO FADE-UP ANIMATION
-===================================== */
-@keyframes heroFadeUp {
-  0% { opacity: 0; transform: translateY(18px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.fade-up {
-  animation: heroFadeUp 0.7s ease-out forwards;
-}
-
-.delay-100 { animation-delay: .1s; }
-.delay-200 { animation-delay: .2s; }
-.delay-300 { animation-delay: .3s; }
-.delay-400 { animation-delay: .4s; }
-
-/* =====================================
-   CONTAINER
-===================================== */
-.container-max {
-  max-width: 1100px;
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
-
-@media (min-width: 640px) {
-  .container-max {
-    padding-inline: 1.5rem;
+@layer components {
+  .link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--tint);
+  }
+  .btn-solid {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .btn-solid:hover {
+    background: var(--ink);
+    border-color: var(--ink);
   }
 }
 
-/* Prevent anchor overlap with navbar */
-section {
-  scroll-margin-top: 5.25rem;
+.band {
+  --fig-bg: #211a78;
+  --fig-main: #ffffff;
+  --fig-soft: #6a62d6;
 }
 
-/* =====================================
-   NAV ICON STATES
-===================================== */
-
-/* Inactive icons */
-.nav-icon-inactive {
-  opacity: 0.7;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+.band :focus-visible {
+  outline-color: var(--mark);
 }
 
-/* ACTIVE → Pulse */
-.icon-pulse-active {
-  animation: pulseNav 1.6s infinite ease-in-out;
-}
-@keyframes pulseNav {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.22); }
-}
-
-/* ACTIVE → Glow (soft) */
-.icon-glow-active {
-  animation: glowNav 2.2s infinite ease-in-out;
-}
-@keyframes glowNav {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.75; transform: scale(1.05); }
-}
-
-/* ACTIVE → Rotate */
-.icon-rotate-active {
-  animation: rotateNav 1.4s linear infinite;
-}
-@keyframes rotateNav {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* ACTIVE → Sparkle */
-.icon-sparkle-active {
-  animation: sparkleNav 1.6s infinite ease-in-out;
-}
-@keyframes sparkleNav {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
-/* ACTIVE → Bounce */
-.icon-bounce-active {
-  animation: bounceNav 1.3s infinite ease-in-out;
-}
-@keyframes bounceNav {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-/* ACTIVE → Slide (Experience) */
-.icon-slide-active {
-  animation: slideIcon 1.6s ease-in-out infinite;
-}
-@keyframes slideIcon {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
-}
-
-/* ACTIVE → Trophy Pulse (Achievements) */
-.icon-trophy-active {
-  animation: trophyPulse 1.8s ease-in-out infinite;
-}
-@keyframes trophyPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.15); opacity: 0.85; }
-}
-
-/* =====================================
-   NAV LABELS
-===================================== */
-.nav-label {
-  color: var(--text-muted);
-  transition: color 0.3s ease;
-}
-
-.nav-active-label {
-  color: #A56BFF;
-  font-weight: 600;
-}
-
-/* =====================================
-   EMOJI ANIMATIONS (NAVBAR)
-===================================== */
-.nav-emoji {
-  opacity: 0.65;
-}
-
-@keyframes emojiFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes emojiBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes emojiRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.emoji-glow {
-  animation: emojiFloat 2.4s ease-in-out infinite;
-}
-
-.emoji-bounce {
-  animation: emojiBounce 1.4s ease-in-out infinite;
-}
-
-.emoji-rotate {
-  animation: emojiRotate 2.6s linear infinite;
-}
-
-.emoji-sparkle {
-  animation: emojiFloat 1.8s ease-in-out infinite;
-}
-
-/* =====================================
-   MOBILE NAV DROPDOWN
-===================================== */
-@keyframes slideDownNav {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
+/* Detection boxes on the hero photo: they lock on once at load, then stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  .detection {
+    animation: lock-on 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  @keyframes lock-on {
+    from {
+      transform: scale(1.35);
+      opacity: 0;
+    }
   }
 }
 
-.animate-slideDown {
-  animation: slideDownNav 0.35s ease-out forwards;
-}
-
-/* =====================================
-   PERFORMANCE OPTIMIZATION
-===================================== */
-.icon-pulse-active,
-.icon-glow-active,
-.icon-rotate-active,
-.icon-sparkle-active,
-.icon-bounce-active,
-.icon-slide-active,
-.icon-trophy-active,
-.emoji-glow,
-.emoji-bounce,
-.emoji-rotate,
-.emoji-sparkle {
-  will-change: transform, opacity;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

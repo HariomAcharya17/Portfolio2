@@ -1,7 +1,6 @@
 # Charmi Padh — Portfolio
 
-Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CSS v4
-and animated with Framer Motion.
+Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CSS v4.
 
 ## Layout
 
@@ -20,19 +19,18 @@ and animated with Framer Motion.
     ├── public/                 # static assets served from /
     │   ├── achievements/
     │   ├── certificates/
-    │   ├── projects/
-    │   └── resume/
+    │   ├── resume/
+    │   └── og.jpg              # image shown when the site link is shared
     └── src/
         ├── main.tsx            # entry point
-        ├── App.tsx             # section composition
-        ├── index.css           # theme tokens + global keyframes
-        ├── types.ts            # shared data-shape types
-        ├── components/         # reusable UI (Navbar, Hero, Footer, backgrounds)
-        └── sections/           # page sections (About, Skills, … Contact)
+        ├── App.tsx             # page sections
+        ├── data.ts             # all site content
+        ├── index.css           # light and dark theme tokens
+        └── components/         # Nav, Detections (home photo), Figure (drawings), Awards
 ```
 
-The app is a single page; navigation is anchor-based (`#about`, `#skills`, …) with an
-`IntersectionObserver` driving the active nav state. There is no router.
+The app is a single page with anchor navigation (`#research`, `#projects`, …). There is
+no router. The theme follows the visitor's system setting until they use the switch.
 
 ## Getting started
 
@@ -56,16 +54,6 @@ npm run dev
 
 ## Content
 
-Section content is plain typed data at the top of each section file — edit the arrays,
-not the markup:
-
-| Content         | File                             | Type              |
-| --------------- | -------------------------------- | ----------------- |
-| Education       | `src/sections/About.tsx`         | `JourneyItem[]`   |
-| Skills          | `src/sections/Skills.tsx`        | `SkillGroup[]`    |
-| Experience      | `src/sections/Experience.tsx`    | `ExperienceItem[]`|
-| Projects/research | `src/sections/Projects.tsx`    | `Project[]`       |
-| Achievements    | `src/sections/Achievements.tsx`  | `Achievement[]`   |
-
-Types live in `src/types.ts`. Images referenced by these arrays are paths under
-`client/public/`.
+Edit `src/data.ts`; the page updates from it. A paper with a `doi` shows as published, one
+without shows as under review. Every paper and project needs a drawing with the same title
+in `src/components/Figure.tsx`. Photo paths are relative to `client/public/`.

@@ -3,19 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Browser Tab Icon -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-
-    <!-- Orbitron Font for Futuristic Navbar Branding -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap"
-      rel="stylesheet"
-    />
-
-    <title>Charmi.Padh</title>
+    <title>Charmi Padh, machine learning researcher and engineer</title>
+    <meta name="description" content="Charmi Padh builds computer vision and deep learning systems and tests them on data they have never seen. Four published papers, two under review." />
+    <link rel="canonical" href="https://charmipadh.me/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://charmipadh.me/" />
+    <meta property="og:title" content="Charmi Padh, machine learning researcher and engineer" />
+    <meta property="og:description" content="Computer vision and deep learning, tested on data the models have never seen." />
+    <meta property="og:image" content="https://charmipadh.me/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet" />
+    <script>
+      // Set the theme before first paint so the page never flashes the wrong one.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var night = saved ? saved === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.time = night ? "night" : "day";
+      })();
+    </script>
   </head>
-
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
