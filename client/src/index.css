@@ -1,60 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #ffffff;
-  --tint: #eeedfb;
-  --ink: #1b1733;
-  --muted: #5a5672;
-  --line: #d9d6ea;
-  --accent: #3f35c8;
-  --band: #2c2494;
-  --band-muted: #cbc7f5;
-  --mark: #ffd21f;
-  --fig-bg: #eeedfb;
-  --fig-main: #3f35c8;
-  --fig-soft: #b3adf0;
+  --paper: #faf9f8;
+  --card: #ffffff;
+  --ink: #17110f;
+  --muted: #625a57;
+  --line: #e6e1de;
+  --accent: #b3245f;
+  --accent-2: #e2702f;
+  --glow: #fbe6ea;
+  --backdrop: #fbe6ea;
+  --mark: #ffc53d;
+  --mark-ink: #17110f;
   color-scheme: light;
 }
 
 [data-time="night"] {
-  --paper: #1a1730;
-  --tint: #262243;
-  --ink: #f3f2fb;
-  --muted: #b5b1cf;
-  --line: #3d3862;
-  --accent: #aea7ff;
-  --band: #2c2494;
-  --fig-bg: #262243;
-  --fig-main: #aea7ff;
-  --fig-soft: #574f96;
+  --paper: #141012;
+  --card: #1d181a;
+  --ink: #f6f1f0;
+  --muted: #b3a8a7;
+  --line: #342c2f;
+  --accent: #f587ad;
+  --accent-2: #f6a26b;
+  --glow: #33182a;
+  --backdrop: #c4738f;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
-  --color-tint: var(--tint);
+  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-band: var(--band);
-  --color-band-muted: var(--band-muted);
+  --color-glow: var(--glow);
   --color-mark: var(--mark);
-  --font-sans: "Figtree", system-ui, sans-serif;
+  --color-mark-ink: var(--mark-ink);
+  --font-sans: "Geist", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
 }
 
 body {
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.65;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
   h1,
@@ -62,79 +60,344 @@ body {
   h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
+    border-radius: 6px;
   }
   dialog::backdrop {
-    background: rgb(16 12 40 / 0.85);
+    background: rgb(20 12 14 / 0.8);
   }
 }
 
 @layer components {
   .link {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.2s;
   }
   .link:hover {
-    text-decoration-thickness: 3px;
+    text-decoration-color: currentColor;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    padding: 0.2rem 0.75rem;
+    font-size: 0.9375rem;
   }
   .btn {
     display: inline-flex;
     align-items: center;
     min-height: 3rem;
-    padding: 0 1.25rem;
-    border: 2px solid var(--accent);
-    border-radius: 6px;
-    color: var(--accent);
-    font-weight: 600;
+    padding: 0 1.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 500;
     cursor: pointer;
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
   }
   .btn:hover {
-    background: var(--tint);
+    transform: translateY(-2px);
   }
   .btn-solid {
+    border-color: var(--accent);
     background: var(--accent);
     color: var(--paper);
   }
-  .btn-solid:hover {
-    background: var(--ink);
-    border-color: var(--ink);
+  .icon-btn {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .icon-btn:hover {
+    background: var(--line);
   }
 }
 
-.band {
-  --fig-bg: #211a78;
-  --fig-main: #ffffff;
-  --fig-soft: #6a62d6;
+/* Cat artwork */
+.cat {
+  fill: #e38b3f;
+}
+.cat-line {
+  fill: none;
+  stroke: #e38b3f;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cat-far {
+  stroke: #b8651f;
+}
+.cat-stripe {
+  fill: none;
+  stroke: #b8651f;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.cat-white {
+  fill: #fff4e6;
+}
+.cat-ink {
+  fill: #2b1710;
+}
+.cat-hair {
+  fill: none;
+  stroke: #2b1710;
+  stroke-width: 1.3;
+  stroke-linecap: round;
 }
 
-.band :focus-visible {
-  outline-color: var(--mark);
-}
-
-/* Detection boxes on the hero photo: they lock on once at load, then stay still. */
+/* The cat and the home portrait also stop with the cat button in the menu. */
 @media (prefers-reduced-motion: no-preference) {
+  .p-breathe {
+    transform-origin: 320px 550px;
+  }
+  .p-head {
+    transform-origin: 320px 310px;
+  }
+  .p-eyes {
+    transform-origin: 320px 209px;
+  }
+  .p-wave {
+    transform-origin: 136px 476px;
+  }
+  .p-bubble {
+    transform-origin: 130px 210px;
+    animation: greet 0.5s 1.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+  .p-curve {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .portrait .p-float {
+    animation: float 3.2s ease-in-out infinite alternate;
+  }
+  .portrait .p-curve {
+    animation: draw 6s ease-out infinite;
+  }
+  .arrive {
+    display: inline-block;
+    animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .lift {
+    transition: translate 0.3s;
+  }
+  .lift:hover {
+    translate: 0 -6px;
+  }
+  .portrait .p-breathe {
+    animation: breathe 3.6s ease-in-out infinite alternate;
+  }
+  .portrait .p-head {
+    animation: tilt 5s ease-in-out infinite alternate;
+  }
+  .portrait .p-eyes {
+    animation: blink 4.5s infinite;
+  }
+  .portrait .p-wave {
+    animation: wave 6s ease-in-out infinite;
+  }
+  /* Home drawing boxes lock on once, one after another. */
   .detection {
     animation: lock-on 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
-  @keyframes lock-on {
-    from {
-      transform: scale(1.35);
-      opacity: 0;
+  .leg {
+    transform-origin: 26px 40px;
+  }
+  .leg-front {
+    transform-origin: 65px 40px;
+  }
+  .leg-a {
+    animation: stride 0.17s ease-in-out infinite alternate;
+  }
+  .leg-b {
+    animation: stride 0.17s ease-in-out infinite alternate-reverse;
+  }
+  .cat-body {
+    animation: bound 0.17s ease-in-out infinite alternate;
+  }
+  .cat-tail {
+    transform-origin: 26px 58px;
+    animation: swish 0.9s ease-in-out 6 alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .slide {
+      animation: slide linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .pop {
+      animation: pop linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 14%;
+    }
+    .zoom {
+      animation: zoom linear both;
+      animation-timeline: view();
+    }
+    .bar-grow {
+      transform-origin: left;
+      animation: grow linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .progress {
+      transform-origin: left;
+      animation: grow linear both;
+      animation-timeline: scroll();
     }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.progress {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+@supports not (animation-timeline: scroll()) {
+  .progress {
+    display: none;
   }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(0.6em) rotate(4deg);
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(-4rem);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+@keyframes greet {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes zoom {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scaleY(1.012);
+  }
+}
+@keyframes tilt {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes wave {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  8%,
+  24% {
+    transform: rotate(-13deg);
+  }
+  16%,
+  32% {
+    transform: rotate(11deg);
+  }
+}
+@keyframes lock-on {
+  from {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes stride {
+  from {
+    transform: rotate(48deg);
+  }
+  to {
+    transform: rotate(-48deg);
+  }
+}
+@keyframes bound {
+  to {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+@keyframes swish {
+  to {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.lamp-glow {
+  fill: #ffd9a0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+[data-time="night"] .lamp-glow {
+  opacity: 0.16;
 }

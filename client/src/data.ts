@@ -16,10 +16,29 @@ export interface Paper {
   authors?: string[];
   venue?: string;
   doi?: string;
+  photo?: Photo;
 }
 
 /** A paper with a `doi` is published; without one it is under review. */
 export const papers: Paper[] = [
+  {
+    title: "SecurePark",
+    full: "Real Time Edge AI and IoT Based Vehicle Parking Ecosystem",
+    summary: "Vehicle detection and parking space management that runs on edge devices.",
+    authors: ["Parva Kumar", "Charmi Padh", "Prem Raichura", "Dhairya Darji", "Hetarth Bhatt", "Kunj Darji", "Himani Trivedi"],
+    venue: "CICON 2026, IEEE Xplore",
+    doi: "10.1109/CICON71191.2026.11823076",
+    photo: { src: "/achievements/securepark/securepark4.jpg", alt: "The SecurePark team with their research grant letter" },
+  },
+  {
+    title: "TrafficEye",
+    full: "Intelligent Traffic Optimization Using Deep Learning Approach",
+    summary: "Compares YOLO models on Indian road footage to support adaptive traffic signals.",
+    authors: ["Zalak Vachhani", "Rohan Thakar", "Charmi Padh", "Prem Raichura", "Himani Trivedi"],
+    venue: "AIMV 2025, IEEE Xplore",
+    doi: "10.1109/AIMV66517.2025.11203522",
+    photo: { src: "/achievements/aimv2025/conference3.jpg", alt: "Charmi receiving the TrafficEye presentation certificate at AIMV 2025" },
+  },
   {
     title: "SecureSamvaad",
     full: "A Multimodal Fusion Approach for Real-Time Telecom Fraud Detection",
@@ -29,28 +48,12 @@ export const papers: Paper[] = [
     doi: "10.1109/CICON71191.2026.11822839",
   },
   {
-    title: "SecurePark",
-    full: "Real Time Edge AI and IoT Based Vehicle Parking Ecosystem",
-    summary: "Vehicle detection and parking space management that runs on edge devices.",
-    authors: ["Parva Kumar", "Charmi Padh", "Prem Raichura", "Dhairya Darji", "Hetarth Bhatt", "Kunj Darji", "Himani Trivedi"],
-    venue: "CICON 2026, IEEE Xplore",
-    doi: "10.1109/CICON71191.2026.11823076",
-  },
-  {
     title: "Quantum Simulation Tools",
     full: "A Comprehensive Survey",
     summary: "Compares platforms such as Qiskit, Cirq and Azure Quantum on architecture, performance and limits.",
     authors: ["Zenisha Devani", "Zeel Kanudawala", "Rohan Thakar", "Charmi Padh", "Himani Trivedi"],
     venue: "Springer, Studies in Computational Intelligence, 2026",
     doi: "10.1007/978-981-95-6276-3_7",
-  },
-  {
-    title: "TrafficEye",
-    full: "Intelligent Traffic Optimization Using Deep Learning Approach",
-    summary: "Compares YOLO models on Indian road footage to support adaptive traffic signals.",
-    authors: ["Zalak Vachhani", "Rohan Thakar", "Charmi Padh", "Prem Raichura", "Himani Trivedi"],
-    venue: "AIMV 2025, IEEE Xplore",
-    doi: "10.1109/AIMV66517.2025.11203522",
   },
   {
     title: "Deepfake Detection",
@@ -193,8 +196,8 @@ export const awards: Award[] = [
     title: "Paper presented at AIMV 2025",
     detail: "Presented TrafficEye at the 2nd IEEE AIMV conference, supported by a ₹2,500 grant.",
     photos: [
-      { src: `${A}/aimv2025/conference3.jpg`, alt: "Charmi receiving the presentation certificate at AIMV 2025" },
       { src: `${A}/aimv2025/aimvcertificate.jpg`, alt: "AIMV 2025 presentation certificate" },
+      { src: `${A}/aimv2025/conference3.jpg`, alt: "Charmi receiving the presentation certificate at AIMV 2025" },
       { src: `${A}/conferencegrant/conferencegrant.jpg`, alt: "Announcement of the conference grant" },
     ],
   },

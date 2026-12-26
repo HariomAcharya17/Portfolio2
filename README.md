@@ -26,11 +26,12 @@ Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CS
         ├── App.tsx             # page sections
         ├── data.ts             # all site content
         ├── index.css           # light and dark theme tokens
-        └── components/         # Nav, Detections (home photo), Figure (drawings), Awards
+        └── components/         # one file per larger section, plus Nav and Cat
 ```
 
 The app is a single page with anchor navigation (`#research`, `#projects`, …). There is
-no router. The theme follows the visitor's system setting until they use the switch.
+no router. The theme follows the visitor's system setting until they use the switch. The cat
+button in the menu puts the cat to sleep and pauses the home portrait.
 
 ## Getting started
 
@@ -55,5 +56,4 @@ npm run dev
 ## Content
 
 Edit `src/data.ts`; the page updates from it. A paper with a `doi` shows as published, one
-without shows as under review. Every paper and project needs a drawing with the same title
-in `src/components/Figure.tsx`. Photo paths are relative to `client/public/`.
+without shows as under review. Photo paths are relative to `client/public/`.

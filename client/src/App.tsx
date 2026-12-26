@@ -1,114 +1,119 @@
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Awards from "./components/Awards";
-import Detections from "./components/Detections";
-import Figure from "./components/Figure";
+import Cat from "./components/Cat";
+import Contact from "./components/Contact";
 import Nav from "./components/Nav";
-import { EMAIL, RESUME, experience, papers, profiles, projects, tools } from "./data";
+import Portrait from "./components/Portrait";
+import Research from "./components/Research";
+import { RESUME, experience, projects, tools } from "./data";
 
-const ext = { target: "_blank", rel: "noopener noreferrer" };
-const wrap = "mx-auto max-w-6xl px-5";
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
   return (
-    <section id={id} className={`${wrap} py-16 md:py-24`}>
-      <h2 className="mb-10 text-5xl md:mb-14 md:text-6xl">{title}</h2>
-      {children}
+    <section id={id} className="mx-auto max-w-7xl px-5 pt-24 md:px-10 md:pt-32">
+      <h2 className="slide text-4xl md:text-6xl">{title}</h2>
+      {intro && <p className="mt-4 max-w-xl text-lg text-muted">{intro}</p>}
+      <div className="mt-10">{children}</div>
     </section>
   );
 }
 
-/** Text lines up with the page column; the photo runs off the right edge. */
-function Hero() {
+const HEADLINE = "I build vision systems and test them on data they have never seen".split(" ");
+
+function Hero({ moving }: { moving: boolean }) {
   return (
     <section
       id="top"
-      className="grid items-center gap-10 pt-8 pb-12 lg:grid-cols-[38%_1fr] lg:gap-12 lg:pt-12 lg:pb-20 lg:pl-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))]"
+      className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-8 pb-12 md:px-10 lg:grid-cols-2 lg:gap-16 lg:pb-16"
     >
-      <div className="px-5 lg:px-0">
-        <h1 className="text-[clamp(2.5rem,4.300vw,4.250rem)]">
-          I build vision systems and test them on data they have never seen
+      <div>
+        <h1 className="text-[clamp(2.500rem,4.500vw,4.500rem)]">
+          {HEADLINE.map((word, i) => (
+            <Fragment key={word}>
+              <span className="arrive" style={{ animationDelay: `${i * 60}ms` }}>
+                {word}
+              </span>{" "}
+            </Fragment>
+          ))}
         </h1>
-        <p className="mt-6 max-w-md text-xl text-muted">
+        <p className="mt-6 max-w-md text-lg text-muted md:text-xl">
           I’m Charmi Padh, a Computer Engineering student and machine learning researcher in Gandhinagar, India.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#research" className="btn btn-solid">
             Read my research
           </a>
-          <a href={RESUME} {...ext} className="btn">
+          <a href={RESUME} target="_blank" rel="noopener noreferrer" className="btn">
             View resume
           </a>
         </div>
       </div>
-      <Detections />
+      <Portrait moving={moving} />
     </section>
   );
 }
 
-function Papers() {
+function Pills({ items }: { items: string }) {
   return (
-    <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2">
-      {papers.map((p) => (
-        <li key={p.title}>
-          <Figure name={p.title} />
-          <h3 className="mt-6 text-3xl">{p.title}</h3>
-          <p className="mt-2 leading-snug font-semibold">{p.full}</p>
-          <p className="mt-2 text-muted">{p.summary}</p>
-          {p.authors && (
-            <p className="mt-2 text-base text-muted">
-              {p.authors.map((a, i) => (
-                <span key={a}>
-                  {i > 0 && ", "}
-                  {a === "Charmi Padh" ? <strong className="font-semibold text-ink">{a}</strong> : a}
-                </span>
-              ))}
-            </p>
-          )}
-          <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-base">
-            {p.doi ? (
-              <>
-                <a href={`https://doi.org/${p.doi}`} {...ext} className="link">
-                  Read paper<span className="sr-only">: {p.title}</span>
-                </a>
-                <span>{p.venue}</span>
-              </>
-            ) : (
-              <span className="bg-mark px-2 font-semibold text-[#1b1733]">Under review</span>
-            )}
-          </p>
+    <ul className="flex flex-wrap gap-2">
+      {items.split(", ").map((t) => (
+        <li key={t} className="pop pill">
+          {t}
         </li>
       ))}
     </ul>
   );
 }
 
+function About() {
+  return (
+    <section id="about" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-16 md:grid-cols-[1fr_20rem] md:px-10 lg:gap-24">
+      <div>
+        <h2 className="slide text-4xl md:text-6xl">A model is only useful if it works outside the lab</h2>
+        <div className="mt-8 max-w-2xl space-y-5 text-lg text-muted">
+          <p className="text-ink">
+            I care less about a high score on familiar data and more about what happens on new data. That question runs
+            through my work on traffic, fraud calls and deepfakes.
+          </p>
+          <p>
+            I’ve co-authored four published papers, with two more under review, and interned at Reliance Industries and
+            the Institute for Plasma Research.
+          </p>
+        </div>
+      </div>
+      <img
+        src="/achievements/aimv2025/conference1.jpg"
+        alt="Charmi Padh at the IEEE AIMV 2025 conference"
+        width={715}
+        height={959}
+        loading="lazy"
+        className="rise w-full max-w-80 rounded-3xl border border-line"
+      />
+    </section>
+  );
+}
+
 function Projects() {
   return (
-    <section id="projects" className="band bg-band text-white">
-      <div className={`${wrap} py-16 md:py-24`}>
-        <h2 className="mb-10 text-5xl md:mb-14 md:text-6xl">Projects</h2>
-        <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((p) => (
-            <li key={p.title}>
-              <Figure name={p.title} />
-              <h3 className="mt-5 text-2xl">{p.title}</h3>
-              <p className="mt-2 text-band-muted">{p.summary}</p>
-              <p className="mt-2 text-base font-semibold">{p.tech}</p>
-              {p.link && (
-                <a
-                  href={p.link.href}
-                  {...ext}
-                  className="mt-3 inline-block font-semibold text-mark underline decoration-1 underline-offset-4 hover:decoration-3"
-                >
-                  {p.link.label}
-                  <span className="sr-only">: {p.title}</span>
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ul className="border-t border-line">
+      {projects.map((p) => (
+        <li key={p.title} className="rise group grid gap-x-10 gap-y-4 border-b border-line py-9 lg:grid-cols-[1fr_1.200fr_8rem]">
+          <h3 className="text-2xl transition-transform duration-300 group-hover:translate-x-2 group-hover:text-accent motion-reduce:transition-none md:text-3xl">
+            {p.title}
+          </h3>
+          <div>
+            <p className="mb-4 text-lg text-muted">{p.summary}</p>
+            <Pills items={p.tech} />
+          </div>
+          {p.link && (
+            <a href={p.link.href} target="_blank" rel="noopener noreferrer" className="link self-start lg:justify-self-end">
+              {p.link.label}
+              <span className="sr-only">: {p.title}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -139,7 +144,7 @@ function Experience() {
               style={{ background: "repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 2px 20%)" }}
             >
               <span
-                className="absolute top-1 h-6 min-w-2 bg-accent"
+                className="bar-grow absolute top-1 h-6 min-w-2 rounded-md bg-accent"
                 style={{ left: pct(e.from), width: `calc(${pct(e.to)} - ${pct(e.from)})` }}
               />
               <span
@@ -156,84 +161,65 @@ function Experience() {
   );
 }
 
-function Contact() {
-  return (
-    <footer id="contact" className="band overflow-hidden bg-band text-white">
-      <div className={`${wrap} grid items-end gap-12 pt-16 md:grid-cols-[1fr_20rem] md:pt-24`}>
-        <div className="md:pb-24">
-          <h2 className="text-5xl md:text-6xl">Have a hard dataset? Let’s talk.</h2>
-          <p className="mt-5 max-w-xl text-xl text-band-muted">
-            I’m open to research collaborations, internships and machine learning roles.
-          </p>
-          <a
-            href={`mailto:${EMAIL}`}
-            className="mt-8 inline-block text-xl font-semibold break-all text-mark underline decoration-1 underline-offset-4 hover:decoration-3 md:text-3xl"
-          >
-            {EMAIL}
-          </a>
-          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-            {profiles.map((p) => (
-              <li key={p.label}>
-                <a href={p.href} {...ext} className="font-semibold underline decoration-1 underline-offset-4 hover:decoration-3">
-                  {p.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="relative max-w-80">
-          <img
-            src="/achievements/aimv2025/conference1.jpg"
-            alt="Charmi Padh at the IEEE AIMV 2025 conference"
-            width={715}
-            height={959}
-            loading="lazy"
-            className="w-full"
-          />
-          <div aria-hidden="true" className="absolute top-[20%] left-[59%] h-[80%] w-[33%] border-3 border-b-0 border-mark">
-            <span className="absolute bottom-full -left-[3px] bg-mark px-2 py-0.5 text-base font-semibold whitespace-nowrap text-[#1b1733]">
-              Say hello
-            </span>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
+/** The cat follows the system motion setting until the visitor uses the cat button. */
+function startsMoving() {
+  try {
+    const saved = localStorage.getItem("motion");
+    if (saved) return saved === "on";
+  } catch {
+    // Storage can be blocked; fall back to the system setting.
+  }
+  return !matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export default function App() {
+  const [moving, setMoving] = useState(startsMoving);
+
+  function toggleMotion() {
+    try {
+      localStorage.setItem("motion", moving ? "off" : "on");
+    } catch {
+      // The switch still works for this visit.
+    }
+    setMoving(!moving);
+  }
+
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-30 focus:bg-paper focus:p-4">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-paper focus:p-4">
         Skip to content
       </a>
-      <Nav />
+      <Nav moving={moving} onToggleMotion={toggleMotion} />
       <main id="main">
-        <Hero />
-        <Section id="research" title="Research">
-          <Papers />
+        <Hero moving={moving} />
+        <About />
+        <Section id="research" title="Research" intro="Six papers on fraud, parking, traffic, deepfakes, drug safety and quantum tools.">
+          <Research />
         </Section>
-        <Projects />
+        <Section id="projects" title="Projects" intro="Working systems, from the trained model to the screen people use.">
+          <Projects />
+        </Section>
         <Section id="experience" title="Experience">
           <Experience />
         </Section>
-        <div className="bg-tint">
-          <Section id="recognition" title="Recognition">
-            <Awards />
-          </Section>
-        </div>
-        <Section id="tools" title="Tools">
-          <dl className="grid gap-8">
+        <Section id="recognition" title="Recognition">
+          <Awards />
+        </Section>
+        <Section id="skills" title="Skills">
+          <dl className="border-t border-line">
             {tools.map((t) => (
-              <div key={t.group} className="grid gap-x-10 gap-y-2 md:grid-cols-[12rem_1fr]">
-                <dt className="pt-1 text-muted">{t.group}</dt>
-                <dd className="font-display text-2xl leading-snug font-bold md:text-3xl">{t.items}</dd>
+              <div key={t.group} className="grid gap-x-10 gap-y-3 border-b border-line py-6 md:grid-cols-[14rem_1fr] md:items-center">
+                <dt className="font-medium">{t.group}</dt>
+                <dd>
+                  <Pills items={t.items} />
+                </dd>
               </div>
             ))}
           </dl>
         </Section>
       </main>
       <Contact />
+      <Cat awake={moving} />
     </>
   );
 }
