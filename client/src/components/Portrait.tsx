@@ -1,113 +1,214 @@
-/** Box positions are percentages of the 640 by 600 drawing. */
-const BOXES = [
-  { label: "Charmi, waving", at: { left: "9%", top: "11%", width: "66%", height: "80%" } },
-  { label: "Laptop, training", at: { left: "53%", top: "71%", width: "36%", height: "20.500%" } },
-];
+import { useEffect, useRef } from "react";
 
-/** Charmi at a desk: waves on arrival, then blinks and breathes. `moving` is the cat button. */
-export default function Portrait({ moving }: { moving: boolean }) {
+function Eye() {
   return (
-    <div className="relative mx-auto w-full max-w-[40rem]">
-      <svg
-        viewBox="0 0 640 600"
-        role="img"
-        aria-label="Illustration of Charmi Padh with long dark hair, glasses, a navy blazer and a red conference lanyard, waving from behind a laptop"
-        className={moving ? "portrait block w-full" : "block w-full"}
-      >
-        <path d="M60 546V250C60 110 180 26 330 26s250 90 250 230v290z" fill="var(--backdrop)" />
+    <>
+      <path d="M266 225c6-15 32-18 41-2-8 11-32 13-41 2z" fill="#fffaf6" />
+      <g className="p-look">
+        <circle cx="288" cy="221" r="9.500" fill="url(#me-iris)" />
+        <circle cx="288" cy="221" r="4.500" fill="#160b08" />
+        <circle cx="291" cy="217.500" r="2.800" fill="#fff" />
+        <circle cx="285" cy="224.500" r="1.300" fill="#fff" opacity="0.7" />
+      </g>
+      <path d="M259 220c5 1 6 2 8 5 7-15 31-18 41-2-10-10-28-10-38 2-3 1-8-1-11-5z" fill="#1c0f0e" />
+      <path d="M272 207c9-6 21-6 30 0" fill="none" stroke="#c98a66" strokeWidth="1.800" strokeLinecap="round" />
+    </>
+  );
+}
 
-        <g className="p-breathe">
-          <g className="p-head">
-            <path d="M320 82c-84 0-116 62-118 140-2 70-14 130-34 184 40 22 90 20 120 6h90c26 40 74 44 100 26-22-60-34-140-38-216-4-82-36-140-120-140z" fill="#1d1416" />
-          </g>
+function FrontHair() {
+  return (
+    <>
+      <path d="M321 66c-72-4-112 48-112 128 0 62-4 104-18 152-14 50-12 92 4 122 8 16 10 30 4 46 26-8 44-26 52-50 10-32 2-58-6-88-10-40-8-80-2-124 8-54 42-96 78-131z" fill="url(#me-hair)" />
+      <g fill="none" stroke="#8a5a4a" strokeLinecap="round" opacity="0.55">
+        <path d="M296 88c-40 18-62 58-64 108-2 56-8 96-18 140" strokeWidth="4" />
+        <path d="M284 108c-24 22-34 54-36 88" strokeWidth="2.500" />
+        <path d="M212 366c-10 40-4 70 8 106" strokeWidth="3" />
+      </g>
+    </>
+  );
+}
 
-          <path d="M286 270h68v100h-68z" fill="#b9794f" />
-          <path d="M286 296c18 22 50 22 68 0v-20h-68z" fill="#9c6340" />
+function Lapel() {
+  return (
+    <>
+      <path d="M287 366c-20 12-34 26-42 44l16 54-18 14 56 162h14c-4-100-12-190-26-274z" fill="#3b4a7a" />
+      <path d="M245 410l16 54-18 14" fill="none" stroke="#1d2645" strokeWidth="2.500" strokeLinejoin="round" />
+    </>
+  );
+}
 
-          <path d="M250 346h140l14 204H236z" fill="#fffaf5" />
-          <path d="M282 330h76l2 24c-18 26-62 26-80 0z" fill="#b9794f" />
-          <path d="M279 336l33 112h16l33-112" fill="none" stroke="#d92f3a" strokeWidth="13" strokeLinejoin="round" />
-          <path d="M307 444h26v14h-26z" fill="#fffaf5" />
-          <path d="M310 458h20v16h-20z" fill="#d92f3a" />
+/** Charmi in a round frame: waves, blinks, and looks at the pointer. `moving` is the pause button. */
+export default function Portrait({ moving }: { moving: boolean }) {
+  const drawing = useRef<SVGSVGElement>(null);
 
-          <path d="M280 332c-40 12-76 20-90 58-14 40-16 100-18 160h132c-6-80-18-150-30-190z" fill="#26304f" />
-          <path d="M360 332c40 12 78 20 92 58 16 44 18 100 20 160H336c10-80 20-150 30-190z" fill="#26304f" />
-          <path d="M280 332l-30 48 22 16-14 14 46 140c-4-84-14-164-24-218zM360 332l30 48-22 16 14 14-46 140c4-84 14-164 24-218z" fill="#34416a" />
-          <path d="M432 430c10 40 10 80 8 112" fill="none" stroke="#1b2340" strokeWidth="4" strokeLinecap="round" />
+  useEffect(() => {
+    const svg = drawing.current;
+    if (!svg || !moving) return;
+    const look = (e: PointerEvent) => {
+      const box = svg.getBoundingClientRect();
+      const dx = e.clientX - (box.left + box.width / 2);
+      const dy = e.clientY - (box.top + box.height * 0.36);
+      const far = Math.max(260, Math.hypot(dx, dy));
+      svg.style.setProperty("--look-x", (dx / far).toFixed(3));
+      svg.style.setProperty("--look-y", (dy / far).toFixed(3));
+    };
+    addEventListener("pointermove", look, { passive: true });
+    return () => {
+      removeEventListener("pointermove", look);
+      svg.style.removeProperty("--look-x");
+      svg.style.removeProperty("--look-y");
+    };
+  }, [moving]);
 
-          <path d="M212 388c-20 34-44 64-76 88" fill="none" stroke="#26304f" strokeWidth="54" strokeLinecap="round" />
-          <g className="p-head">
-            <path d="M404 230c4 80 20 130 6 216-22 6-40-2-48-14 18-60 14-120 6-176z" fill="#2a1d20" />
-            <path d="M244 224c0 60-4 110-28 170 16 8 34 6 46-4 8-50 8-90 6-130z" fill="#2a1d20" />
-            <ellipse cx="247" cy="218" rx="11" ry="17" fill="#b9794f" />
-            <ellipse cx="393" cy="218" rx="11" ry="17" fill="#b9794f" />
-            <path d="M320 112c-52 0-74 40-74 92 0 62 36 104 74 104s74-42 74-104c0-52-22-92-74-92z" fill="#cd8c60" />
-            <path d="M320 98c-62 0-86 48-82 124 14-18 20-34 26-52 26-8 46-26 56-52 10 26 30 44 56 52 6 18 12 34 26 52 4-76-20-124-82-124z" fill="#1d1416" />
+  return (
+    <svg
+      ref={drawing}
+      viewBox="0 0 640 640"
+      role="img"
+      aria-label="Illustration of Charmi Padh, smiling and waving, with long dark hair, round glasses, a navy blazer and a red conference lanyard"
+      className={`mx-auto block w-full max-w-[30rem] overflow-visible ${moving ? "portrait" : ""}`}
+    >
+      <defs>
+        <linearGradient id="me-sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f9b6c6" />
+          <stop offset="1" stopColor="#f6a56f" />
+        </linearGradient>
+        <linearGradient id="me-hair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#24150f" />
+          <stop offset="0.600" stopColor="#3a2224" />
+          <stop offset="1" stopColor="#5a3530" />
+        </linearGradient>
+        <linearGradient id="me-skin" x1="0" y1="0" x2="0.300" y2="1">
+          <stop offset="0" stopColor="#fbd3b2" />
+          <stop offset="1" stopColor="#eeb18a" />
+        </linearGradient>
+        <linearGradient id="me-coat" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#33406c" />
+          <stop offset="1" stopColor="#1f2847" />
+        </linearGradient>
+        <radialGradient id="me-iris">
+          <stop offset="0.300" stopColor="#3a1d12" />
+          <stop offset="1" stopColor="#7a4526" />
+        </radialGradient>
+        <radialGradient id="me-blush">
+          <stop offset="0" stopColor="#e8604f" stopOpacity="0.300" />
+          <stop offset="1" stopColor="#e8604f" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="me-frame">
+          <path d="M-60-60h760v410H580a260 260 0 0 1-520 0H-60z" />
+        </clipPath>
+      </defs>
 
-            <path d="M268 183c10-7 24-7 34-2M338 181c10-5 24-5 34 2" fill="none" stroke="#2a1d20" strokeWidth="5" strokeLinecap="round" />
-            <g className="p-eyes">
-              <ellipse cx="287" cy="209" rx="7" ry="8.500" fill="#23140f" />
-              <ellipse cx="353" cy="209" rx="7" ry="8.500" fill="#23140f" />
-              <circle cx="289.500" cy="206" r="2.300" fill="#fff" />
-              <circle cx="355.500" cy="206" r="2.300" fill="#fff" />
+      <circle className="p-ring" cx="320" cy="350" r="284" fill="none" stroke="var(--accent)" strokeWidth="3" strokeDasharray="2 16" strokeLinecap="round" />
+      <circle className="p-disc" cx="320" cy="350" r="260" fill="url(#me-sky)" />
+      <circle className="p-disc" cx="400" cy="270" r="150" fill="#fff" opacity="0.160" />
+
+      <g clipPath="url(#me-frame)">
+        <g className="p-enter">
+          <g className="p-breathe">
+            <path
+              className="p-sway"
+              d="M320 66c-88-2-124 60-120 146 3 74-22 122-34 182-12 58 6 106 50 134h212c46-30 60-78 48-136-12-58-38-106-36-180 4-86-32-148-120-146z"
+              fill="#1f1214"
+            />
+            <path d="M290 356c-36 28-104 30-134 76-24 38-32 118-34 216h396c-2-98-10-178-34-216-30-46-98-48-134-76z" fill="url(#me-coat)" />
+            <path d="M284 372h72l-10 276h-52z" fill="#fffaf6" />
+            <path d="M290 290v62c0 10-4 16-9 20 6 60 72 60 78 0-5-4-9-10-9-20v-62z" fill="#e3a27b" />
+            <path d="M290 312c14 32 46 32 60 0v26c-16 22-44 22-60 0z" fill="#c07a54" opacity="0.550" />
+            <path d="M283 376l33 128h8l33-128" fill="none" stroke="#dc3545" strokeWidth="10" strokeLinejoin="round" />
+            <Lapel />
+            <g transform="matrix(-1 0 0 1 640 0)">
+              <Lapel />
             </g>
-            <g fill="#fff" fillOpacity="0.18" stroke="#4a3a36" strokeWidth="4">
-              <rect x="261" y="188" width="50" height="44" rx="20" />
-              <rect x="329" y="188" width="50" height="44" rx="20" />
-              <path d="M311 206q9-6 18 0M261 204l-13-3M379 204l13-3" fill="none" strokeLinecap="round" />
+            <rect x="312" y="500" width="16" height="16" rx="3" fill="#c9c3cc" />
+            <rect x="292" y="514" width="56" height="74" rx="7" fill="#fff" stroke="#e5d9dc" strokeWidth="2" />
+            <path d="M292 532v-11a7 7 0 0 1 7-7h42a7 7 0 0 1 7 7v11z" fill="#dc3545" />
+            <circle cx="320" cy="551" r="9" fill="#e8d5cb" />
+            <path d="M304 570h32M310 578h20" stroke="#a79ba0" strokeWidth="3" strokeLinecap="round" />
+            <path d="M470 470c8 40 10 90 10 150" fill="none" stroke="#161d36" strokeWidth="3" strokeLinecap="round" opacity="0.600" />
+
+            <g className="p-head">
+              <path d="M242 212c0-62 32-98 78-98s78 36 78 98c0 50-20 86-48 107-12 9-21 13-30 13s-18-4-30-13c-28-21-48-57-48-107z" fill="url(#me-skin)" />
+              <circle cx="266" cy="262" r="24" fill="url(#me-blush)" />
+              <circle cx="374" cy="262" r="24" fill="url(#me-blush)" />
+
+              <g className="p-face">
+                <path d="M260 197c10-14 32-17 49-9 1 3 0 5-3 5-16-4-32-3-46 4z" fill="#2a1716" />
+                <path d="M380 197c-10-14-32-17-49-9-1 3 0 5 3 5 16-4 32-3 46 4z" fill="#2a1716" />
+                <g className="p-eyes">
+                  <Eye />
+                </g>
+                <g className="p-eyes">
+                  <g transform="translate(65 0)">
+                    <path d="M267 223c9-16 35-13 41 2-9 11-33 9-41-2z" fill="#fffaf6" />
+                    <g className="p-look">
+                      <circle cx="287" cy="221" r="9.500" fill="url(#me-iris)" />
+                      <circle cx="287" cy="221" r="4.500" fill="#160b08" />
+                      <circle cx="290" cy="217.500" r="2.800" fill="#fff" />
+                      <circle cx="284" cy="224.500" r="1.300" fill="#fff" opacity="0.700" />
+                    </g>
+                    <path d="M316 220c-5 1-6 2-8 5-7-15-31-18-41-2 10-10 28-10 38 2 3 1 8-1 11-5z" fill="#1c0f0e" />
+                    <path d="M303 207c-9-6-21-6-30 0" fill="none" stroke="#c98a66" strokeWidth="1.800" strokeLinecap="round" />
+                  </g>
+                </g>
+                <path d="M322 226c3 12 6 20 5 28" fill="none" stroke="#ffe9d6" strokeWidth="5" strokeLinecap="round" opacity="0.550" />
+                <path d="M309 259c2 5 6 3 11 6 5-3 9-1 11-6" fill="none" stroke="#b8704e" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M289 280c12-1 23-5 31-2 8-3 19 1 31 2-6 19-17 28-31 28s-25-9-31-28z" fill="#d9606e" />
+                <path d="M296 282.500c15 3 33 3 48 0-5 11-13 16-24 16s-19-5-24-16z" fill="#fff" />
+                <path d="M285 277c1 2 2 3 4 3M355 277c-1 2-2 3-4 3" fill="none" stroke="#b8704e" strokeWidth="2.500" strokeLinecap="round" />
+                <path d="M311 320c6 2 12 2 18 0" fill="none" stroke="#d3956f" strokeWidth="2" strokeLinecap="round" />
+                <g fill="#fff" fillOpacity="0.120" stroke="#6b4a3e" strokeWidth="3.200">
+                  <rect x="256" y="196" width="59" height="55" rx="25" />
+                  <rect x="325" y="196" width="59" height="55" rx="25" />
+                  <path d="M315 217q5-5 10 0M256 213l-12-4M384 213l12-4" fill="none" strokeLinecap="round" />
+                </g>
+                <path className="p-glint" d="M267 214l10-10M336 214l10-10" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" />
+              </g>
+
+              <FrontHair />
+              <g transform="matrix(-1 0 0 1 640 0)">
+                <FrontHair />
+              </g>
             </g>
-            <path d="M320 216c-3 10-6 16-6 20 2 4 8 4 11 2" fill="none" stroke="#9c6340" strokeWidth="4" strokeLinecap="round" />
-            <ellipse cx="270" cy="246" rx="13" ry="8" fill="#e0705a" opacity="0.35" />
-            <ellipse cx="370" cy="246" rx="13" ry="8" fill="#e0705a" opacity="0.35" />
-            <path d="M293 254q27 9 54 0c-4 16-15 23-27 23s-23-7-27-23z" fill="#8a2c35" />
-            <path d="M296 256.500q24 7 48 0c-1 6-4 10-7 12-11 3-23 3-34 0-3-2-6-6-7-12z" fill="#fff" />
           </g>
 
           <g className="p-wave">
-            <g fill="none" stroke="#cd8c60" strokeLinecap="round">
-              <path d="M118 372l-4-34" strokeWidth="28" />
-              <path d="M100 322l-14-38M112 316l-5-46M124 316l5-45M135 322l14-37" strokeWidth="15" />
-              <path d="M134 344l24-15" strokeWidth="13" />
+            <path d="M132 404c-2 40 2 90 10 130 10 32 56 30 62-4 0-46-14-96-32-136z" fill="url(#me-coat)" />
+            <path d="M172 394c18 40 32 90 32 136" fill="none" stroke="#161d36" strokeWidth="3" strokeLinecap="round" opacity="0.500" />
+            <path d="M129 392l45-9 3 14-46 9z" fill="#fffaf6" />
+            <g fill="none" stroke="#f3bf9a" strokeLinecap="round">
+              <path d="M117 332l-13-46" strokeWidth="18" />
+              <path d="M132 326l-5-62" strokeWidth="19" />
+              <path d="M149 326l4-60" strokeWidth="19" />
+              <path d="M163 332l13-45" strokeWidth="17" />
+              <path d="M160 374l33-27" strokeWidth="19" />
             </g>
-            <path d="M94 330c0-18 48-20 48 0 0 20-8 34-24 34s-24-14-24-34z" fill="#cd8c60" />
-            <path d="M136 476l-14-86" fill="none" stroke="#26304f" strokeWidth="46" strokeLinecap="round" />
-            <path d="M97 376l44-7" stroke="#fffaf5" strokeWidth="9" strokeLinecap="round" />
+            <path d="M108 332c4-10 58-12 63-2 3 14 3 28 0 40-2 8-4 14-3 20l-36 6c-3-8-8-14-13-24-6-14-9-26-11-40z" fill="#f3bf9a" />
+            <path d="M125 330l-3-12M141 327v-13M156 328l2-12" stroke="#cf8c66" strokeWidth="2" strokeLinecap="round" />
+            <path d="M122 346c14 4 28 2 40-6M160 366c-8-2-12-10-12-18" fill="none" stroke="#cf8c66" strokeWidth="2.200" strokeLinecap="round" />
           </g>
         </g>
+      </g>
 
-        <g className="p-bubble">
-          <path d="M92 116h78c14 0 24 10 24 24v26c0 14-10 24-24 24h-22l-18 24-4-24H92c-14 0-24-10-24-24v-26c0-14 10-24 24-24z" fill="var(--accent)" />
-          <text x="131" y="166" textAnchor="middle" fontSize="36" fontWeight="600" fill="var(--paper)">
-            Hi!
-          </text>
-        </g>
+      <g className="p-bubble">
+        <path d="M30 150h86c14 0 24 10 24 24v28c0 14-10 24-24 24h-8l4 24-30-24H30c-14 0-24-10-24-24v-28c0-14 10-24 24-24z" fill="var(--accent)" />
+        <text x="73" y="201" textAnchor="middle" fontSize="36" fontWeight="600" fill="var(--paper)">
+          Hi!
+        </text>
+      </g>
 
-        <g className="p-float">
-          <rect x="486" y="112" width="136" height="104" rx="16" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
-          <text x="502" y="140" fontSize="17" fontWeight="500" fill="var(--muted)">
-            Loss
-          </text>
-          <path className="p-curve" pathLength="1" d="M502 146c10 34 20 42 34 40s14 10 28 10 20 4 42 4" fill="none" stroke="var(--accent-2)" strokeWidth="5" strokeLinecap="round" />
-        </g>
+      <g className="p-float">
+        <rect x="502" y="118" width="142" height="106" rx="18" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
+        <text x="520" y="148" fontSize="17" fontWeight="500" fill="var(--muted)">
+          Loss
+        </text>
+        <path className="p-curve" pathLength="1" d="M520 156c10 32 20 38 34 38s14 8 28 8 20 4 42 4" fill="none" stroke="var(--accent-2)" strokeWidth="5" strokeLinecap="round" />
+      </g>
 
-        <path d="M350 438h206c8 0 13 6 12 13l-10 95H348l-10-95c-1-7 4-13 12-13z" fill="#d9d3d6" />
-        <path d="M453 480l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="var(--accent)" />
-        <path d="M330 540h246v8H330z" fill="#b7aeb3" />
-        <path d="M28 552h584" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" />
-      </svg>
-      <div aria-hidden="true">
-        {BOXES.map((b, i) => (
-          <div
-            key={b.label}
-            className="detection absolute border-2 border-mark md:border-3"
-            style={{ ...b.at, animationDelay: `${0.3 + i * 0.25}s` }}
-          >
-            <span className="absolute bottom-full -left-0.5 bg-mark px-1.5 text-xs font-semibold whitespace-nowrap text-mark-ink md:-left-[3px] md:px-2 md:py-0.5 md:text-base">
-              {b.label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+      <g className="p-focus" fill="none" stroke="var(--mark)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M182 78V42h36M422 42h36v36M458 340v36h-36M218 376h-36v-36" />
+      </g>
+    </svg>
   );
 }

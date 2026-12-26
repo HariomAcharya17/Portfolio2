@@ -1,167 +1,152 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import Awards from "./components/Awards";
-import Cat from "./components/Cat";
-import Contact from "./components/Contact";
+import Mosaic from "./components/Mosaic";
 import Nav from "./components/Nav";
 import Portrait from "./components/Portrait";
-import Research from "./components/Research";
-import { RESUME, experience, projects, tools } from "./data";
+import { Papers, Projects } from "./components/Work";
+import { EMAIL, experience, profiles, tools } from "./data";
 
-function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
+function Hero() {
   return (
-    <section id={id} className="mx-auto max-w-7xl px-5 pt-24 md:px-10 md:pt-32">
-      <h2 className="slide text-4xl md:text-6xl">{title}</h2>
-      {intro && <p className="mt-4 max-w-xl text-lg text-muted">{intro}</p>}
-      <div className="mt-10">{children}</div>
-    </section>
-  );
-}
-
-const HEADLINE = "I build vision systems and test them on data they have never seen".split(" ");
-
-function Hero({ moving }: { moving: boolean }) {
-  return (
-    <section
-      id="top"
-      className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-8 pb-12 md:px-10 lg:grid-cols-2 lg:gap-16 lg:pb-16"
-    >
-      <div>
-        <h1 className="text-[clamp(2.500rem,4.500vw,4.500rem)]">
-          {HEADLINE.map((word, i) => (
-            <Fragment key={word}>
-              <span className="arrive" style={{ animationDelay: `${i * 60}ms` }}>
-                {word}
-              </span>{" "}
-            </Fragment>
-          ))}
+    <section id="top" className="relative flex min-h-[calc(100svh-3.500rem)] flex-col px-5 pt-[14svh] pb-6 md:px-20">
+      <div data-quiet className="leave w-fit">
+        <p className="text-xl text-muted md:text-2xl">Hi, I’m Charmi!</p>
+        <h1 className="mt-3 text-[clamp(2.500rem,5.200vw,5rem)] leading-[1.080] font-medium tracking-[-0.03em]">
+          Building AI that <span className="serif">sees</span>,
+          <br />
+          learns and{" "}
+          <span className="serif relative inline-block">
+            protects
+            <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" className="absolute -bottom-1 left-0 h-3 w-full">
+              <path className="underline-draw" pathLength="1" d="M2 8C50 2 90 4 130 7s55 1 68-4" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </span>
+          .
         </h1>
-        <p className="mt-6 max-w-md text-lg text-muted md:text-xl">
-          I’m Charmi Padh, a Computer Engineering student and machine learning researcher in Gandhinagar, India.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#research" className="btn btn-solid">
-            Read my research
-          </a>
-          <a href={RESUME} target="_blank" rel="noopener noreferrer" className="btn">
-            View resume
-          </a>
-        </div>
+        <p className="mt-7 text-lg text-muted">Prev. at Institute for Plasma Research and Reliance Industries</p>
       </div>
-      <Portrait moving={moving} />
+      <a href="#research" className="mt-auto self-center text-center text-muted hover:text-ink">
+        Scroll to see my work
+        <svg viewBox="0 0 24 24" className="nudge mx-auto mt-1 size-5" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 4v16M6 14l6 6 6-6" />
+        </svg>
+      </a>
     </section>
   );
 }
 
-function Pills({ items }: { items: string }) {
+/** Stays beside the work on wide screens. */
+function Sidebar() {
   return (
-    <ul className="flex flex-wrap gap-2">
-      {items.split(", ").map((t) => (
-        <li key={t} className="pop pill">
-          {t}
+    <aside className="focus-in self-start lg:sticky lg:top-24">
+      <p className="text-2xl text-muted">Charmi Padh</p>
+      <p className="mt-1 text-xl leading-tight font-medium">
+        Machine learning
+        <br />
+        researcher
+      </p>
+      <p className="mt-4 text-muted">Gandhinagar, India</p>
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 lg:block lg:space-y-1">
+        <li>
+          <a href={`mailto:${EMAIL}`} className="hover:underline">
+            Email
+          </a>
         </li>
-      ))}
-    </ul>
-  );
-}
-
-function About() {
-  return (
-    <section id="about" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-16 md:grid-cols-[1fr_20rem] md:px-10 lg:gap-24">
-      <div>
-        <h2 className="slide text-4xl md:text-6xl">A model is only useful if it works outside the lab</h2>
-        <div className="mt-8 max-w-2xl space-y-5 text-lg text-muted">
-          <p className="text-ink">
-            I care less about a high score on familiar data and more about what happens on new data. That question runs
-            through my work on traffic, fraud calls and deepfakes.
-          </p>
-          <p>
-            I’ve co-authored four published papers, with two more under review, and interned at Reliance Industries and
-            the Institute for Plasma Research.
-          </p>
-        </div>
-      </div>
-      <img
-        src="/achievements/aimv2025/conference1.jpg"
-        alt="Charmi Padh at the IEEE AIMV 2025 conference"
-        width={715}
-        height={959}
-        loading="lazy"
-        className="rise w-full max-w-80 rounded-3xl border border-line"
-      />
-    </section>
-  );
-}
-
-function Projects() {
-  return (
-    <ul className="border-t border-line">
-      {projects.map((p) => (
-        <li key={p.title} className="rise group grid gap-x-10 gap-y-4 border-b border-line py-9 lg:grid-cols-[1fr_1.200fr_8rem]">
-          <h3 className="text-2xl transition-transform duration-300 group-hover:translate-x-2 group-hover:text-accent motion-reduce:transition-none md:text-3xl">
-            {p.title}
-          </h3>
-          <div>
-            <p className="mb-4 text-lg text-muted">{p.summary}</p>
-            <Pills items={p.tech} />
-          </div>
-          {p.link && (
-            <a href={p.link.href} target="_blank" rel="noopener noreferrer" className="link self-start lg:justify-self-end">
-              {p.link.label}
-              <span className="sr-only">: {p.title}</span>
+        {profiles.map((p) => (
+          <li key={p.label}>
+            <a href={p.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+              {p.label}
             </a>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const YEARS = [2023, 2024, 2025, 2026, 2027];
-const pct = (year: number) => `${((year - YEARS[0]) / YEARS.length) * 100}%`;
-
-/** Each bar is drawn to scale against the years above it. */
-function Experience() {
-  return (
-    <>
-      <div aria-hidden="true" className="hidden gap-x-12 lg:grid lg:grid-cols-[1fr_1.200fr]">
-        <div className="col-start-2 grid grid-cols-5 font-display text-xl font-bold">
-          {YEARS.map((y) => (
-            <span key={y}>{y}</span>
-          ))}
-        </div>
-      </div>
-      <ol>
-        {experience.map((e) => (
-          <li key={e.org} className="grid gap-x-12 gap-y-4 py-6 lg:grid-cols-[1fr_1.200fr]">
-            <div>
-              <h3 className="text-2xl">{e.org}</h3>
-              <p className="mt-1 font-semibold">{e.role}</p>
-              <p className="mt-1 text-muted">{e.detail}</p>
-            </div>
-            <div
-              className="relative min-h-16 lg:min-h-full"
-              style={{ background: "repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 2px 20%)" }}
-            >
-              <span
-                className="bar-grow absolute top-1 h-6 min-w-2 rounded-md bg-accent"
-                style={{ left: pct(e.from), width: `calc(${pct(e.to)} - ${pct(e.from)})` }}
-              />
-              <span
-                className="absolute top-8 bg-paper text-base font-semibold whitespace-nowrap"
-                style={e.from > 2025 ? { right: `calc(100% - ${pct(Math.max(e.to, 2026.2))})` } : { left: pct(e.from) }}
-              >
-                {e.period}
-              </span>
-            </div>
           </li>
         ))}
-      </ol>
-    </>
+      </ul>
+    </aside>
   );
 }
 
-/** The cat follows the system motion setting until the visitor uses the cat button. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id}>
+      <h2 className="mb-8 text-3xl font-medium tracking-tight md:text-4xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <ol className="space-y-10">
+      {experience.map((e) => (
+        <li key={e.org} className="focus-in grid gap-x-6 md:grid-cols-2">
+          <div>
+            <h3 className="text-lg font-semibold">{e.org}</h3>
+            <p>{e.role}</p>
+            <p className="text-sm text-muted">{e.period}</p>
+          </div>
+          <p className="mt-1 text-muted md:mt-0">{e.detail}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function About({ moving }: { moving: boolean }) {
+  return (
+    <div className="grid items-center gap-x-10 gap-y-12 md:grid-cols-2">
+      <Portrait moving={moving} />
+      <div className="space-y-5 text-lg">
+        <p className="text-2xl leading-snug font-medium">
+          A model is only useful if it works <span className="serif text-[1.150em]">outside</span> the lab.
+        </p>
+        <p className="text-muted">
+          I’m a Computer Engineering student at LDRP-ITR. I care less about a high score on familiar data and more about
+          what happens on new data. That question runs through my work on traffic, fraud calls and deepfakes.
+        </p>
+        <dl className="space-y-3 text-base">
+          {tools.map((t) => (
+            <div key={t.group}>
+              <dt className="font-semibold">{t.group}</dt>
+              <dd className="text-muted">{t.items}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+function Contact() {
+  const [copied, setCopied] = useState("Copy");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied("Copied");
+    } catch {
+      setCopied("Select the address to copy it");
+    }
+    setTimeout(() => setCopied("Copy"), 2500);
+  }
+
+  return (
+    <footer id="contact" className="mt-32 border-t border-line px-5 py-16 md:px-10">
+      <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+        Have an idea? Let’s make it <span className="serif text-[1.1em]">real</span>.
+      </h2>
+      <p className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-lg">
+        <a href={`mailto:${EMAIL}`} className="break-all underline underline-offset-4">
+          {EMAIL}
+        </a>
+        <button type="button" onClick={copy} aria-live="polite" className="min-h-11 cursor-pointer font-medium text-accent">
+          {copied}
+        </button>
+      </p>
+    </footer>
+  );
+}
+
+/** Movement follows the system setting until the visitor uses the pause button. */
 function startsMoving() {
   try {
     const saved = localStorage.getItem("motion");
@@ -189,37 +174,32 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-paper focus:p-4">
         Skip to content
       </a>
+      <Mosaic moving={moving} />
       <Nav moving={moving} onToggleMotion={toggleMotion} />
       <main id="main">
-        <Hero moving={moving} />
-        <About />
-        <Section id="research" title="Research" intro="Six papers on fraud, parking, traffic, deepfakes, drug safety and quantum tools.">
-          <Research />
-        </Section>
-        <Section id="projects" title="Projects" intro="Working systems, from the trained model to the screen people use.">
-          <Projects />
-        </Section>
-        <Section id="experience" title="Experience">
-          <Experience />
-        </Section>
-        <Section id="recognition" title="Recognition">
-          <Awards />
-        </Section>
-        <Section id="skills" title="Skills">
-          <dl className="border-t border-line">
-            {tools.map((t) => (
-              <div key={t.group} className="grid gap-x-10 gap-y-3 border-b border-line py-6 md:grid-cols-[14rem_1fr] md:items-center">
-                <dt className="font-medium">{t.group}</dt>
-                <dd>
-                  <Pills items={t.items} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
+        <Hero />
+        <div className="grid gap-x-10 gap-y-16 px-5 pt-24 md:px-10 lg:grid-cols-[13rem_1fr]">
+          <Sidebar />
+          <div className="min-w-0 space-y-32">
+            <Section id="research" title="Research">
+              <Papers moving={moving} />
+            </Section>
+            <Section id="projects" title="Projects">
+              <Projects moving={moving} />
+            </Section>
+            <Section id="experience" title="Experience">
+              <Experience />
+            </Section>
+            <Section id="recognition" title="Recognition">
+              <Awards />
+            </Section>
+            <Section id="about" title="About">
+              <About moving={moving} />
+            </Section>
+          </div>
+        </div>
       </main>
       <Contact />
-      <Cat awake={moving} />
     </>
   );
 }

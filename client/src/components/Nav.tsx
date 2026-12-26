@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { RESUME } from "../data";
 
-const LINKS = ["About", "Research", "Projects", "Experience", "Recognition", "Skills", "Contact"];
+const LINKS = ["Research", "Projects", "Experience", "Recognition", "About"];
 
 /** The section currently crossing the middle of the screen. */
 function useActiveSection() {
@@ -10,7 +11,7 @@ function useActiveSection() {
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { root: document, rootMargin: "-45% 0px -50% 0px" },
     );
-    ["top", ...LINKS.map((l) => l.toLowerCase())].forEach((id) => {
+    ["top", "contact", ...LINKS.map((l) => l.toLowerCase())].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -57,32 +58,39 @@ export default function Nav({ moving, onToggleMotion }: { moving: boolean; onTog
         href={`#${id}`}
         onClick={() => setOpen(false)}
         aria-current={active === id ? "location" : undefined}
-        className="border-b-2 border-transparent py-1 text-muted hover:text-ink aria-[current]:border-accent aria-[current]:text-accent"
+        className="border-b border-transparent hover:border-ink aria-[current]:border-ink"
       >
         {l}
       </a>
     );
   });
 
+  const resume = (
+    <a href={RESUME} target="_blank" rel="noopener noreferrer" className="border-b border-transparent hover:border-ink">
+      Resume
+    </a>
+  );
+
   return (
-    <header className="sticky top-0 z-30 bg-paper">
-      <div className="progress fixed inset-x-0 top-0 h-[3px]" />
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <nav aria-label="Main" className="flex h-16 items-center gap-1 text-[0.9375rem] font-medium">
-          <a href="#top" className="mr-auto font-display text-xl font-bold tracking-tight">
+    <header className="sticky top-0 z-30">
+      <div className="bg-paper/85 px-5 backdrop-blur-sm md:px-10">
+        <nav aria-label="Main" className="flex h-14 items-center gap-1 text-[0.9375rem]">
+          <a href="#top" className="mr-auto text-base font-semibold">
             Charmi Padh
           </a>
-          <div className="mr-4 hidden gap-6 lg:flex">{links}</div>
+          <div className="mr-4 hidden gap-6 lg:flex">
+            {links}
+            {resume}
+          </div>
           <button
             type="button"
             onClick={onToggleMotion}
-            aria-label={moving ? "Let the cat sleep and pause the home drawing" : "Wake the cat and the home drawing"}
-            title={moving ? "Let the cat sleep" : "Wake the cat"}
+            aria-label={moving ? "Pause movement" : "Play movement"}
+            title={moving ? "Pause movement" : "Play movement"}
             className="icon-btn"
           >
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 20V5l5 4h6l5-4v15z" />
-              <path d={moving ? "M9 14v.01M15 14v.01M11 17h2" : "M8 14h2M14 14h2M11 17h2"} />
+              <path d={moving ? "M9 6v12M15 6v12" : "M8 5.500v13l10-6.500z"} />
             </svg>
           </button>
           <ThemeToggle />
@@ -99,6 +107,7 @@ export default function Nav({ moving, onToggleMotion }: { moving: boolean; onTog
         {open && (
           <div id="menu" className="flex flex-col items-start gap-2 border-y border-line py-4 text-lg lg:hidden">
             {links}
+            {resume}
           </div>
         )}
       </div>

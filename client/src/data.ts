@@ -6,17 +6,22 @@ export const profiles = [
   { label: "GitHub", href: "https://github.com/CharmiPadh03" },
   { label: "Google Scholar", href: "https://scholar.google.com/citations?user=v6bOJ5wAAAAJ" },
   { label: "ORCID", href: "https://orcid.org/0009-0009-0701-955X" },
-  { label: "Instagram", href: "https://www.instagram.com/charmi.padh" },
 ];
+
+/** Pictures drawn in Cover.tsx. */
+export type CoverName = "call" | "atom" | "face" | "pill" | "shield" | "road" | "voice" | "outlier" | "hexes" | "windows";
 
 export interface Paper {
   title: string;
   full: string;
   summary: string;
   authors?: string[];
-  venue?: string;
+  /** Where it was published, in a few words. */
+  short?: string;
   doi?: string;
   photo?: Photo;
+  /** Used when there is no photo. */
+  cover?: CoverName;
 }
 
 /** A paper with a `doi` is published; without one it is under review. */
@@ -26,7 +31,7 @@ export const papers: Paper[] = [
     full: "Real Time Edge AI and IoT Based Vehicle Parking Ecosystem",
     summary: "Vehicle detection and parking space management that runs on edge devices.",
     authors: ["Parva Kumar", "Charmi Padh", "Prem Raichura", "Dhairya Darji", "Hetarth Bhatt", "Kunj Darji", "Himani Trivedi"],
-    venue: "CICON 2026, IEEE Xplore",
+    short: "IEEE CICON, 2026",
     doi: "10.1109/CICON71191.2026.11823076",
     photo: { src: "/achievements/securepark/securepark4.jpg", alt: "The SecurePark team with their research grant letter" },
   },
@@ -35,33 +40,37 @@ export const papers: Paper[] = [
     full: "Intelligent Traffic Optimization Using Deep Learning Approach",
     summary: "Compares YOLO models on Indian road footage to support adaptive traffic signals.",
     authors: ["Zalak Vachhani", "Rohan Thakar", "Charmi Padh", "Prem Raichura", "Himani Trivedi"],
-    venue: "AIMV 2025, IEEE Xplore",
+    short: "IEEE AIMV, 2025",
     doi: "10.1109/AIMV66517.2025.11203522",
     photo: { src: "/achievements/aimv2025/conference3.jpg", alt: "Charmi receiving the TrafficEye presentation certificate at AIMV 2025" },
   },
   {
     title: "SecureSamvaad",
+    cover: "call",
     full: "A Multimodal Fusion Approach for Real-Time Telecom Fraud Detection",
     summary: "Combines audio, text and call metadata to spot fraud calls as they happen.",
     authors: ["Prem Raichura", "Charmi Padh", "Himani Trivedi"],
-    venue: "CICON 2026, IEEE Xplore",
+    short: "IEEE CICON, 2026",
     doi: "10.1109/CICON71191.2026.11822839",
   },
   {
     title: "Quantum Simulation Tools",
+    cover: "atom",
     full: "A Comprehensive Survey",
     summary: "Compares platforms such as Qiskit, Cirq and Azure Quantum on architecture, performance and limits.",
     authors: ["Zenisha Devani", "Zeel Kanudawala", "Rohan Thakar", "Charmi Padh", "Himani Trivedi"],
-    venue: "Springer, Studies in Computational Intelligence, 2026",
+    short: "Springer, 2026",
     doi: "10.1007/978-981-95-6276-3_7",
   },
   {
     title: "Deepfake Detection",
+    cover: "face",
     full: "A Survey and Case-Based Analysis of Face-Swapping Detection Models",
     summary: "Where face-swap detectors work, and where they break down in practice.",
   },
   {
     title: "PharmaADR-AI",
+    cover: "pill",
     full: "Explainable Ensemble Learning for Opioid Adverse Drug Reactions",
     summary: "Predicts adverse reactions from pharmacovigilance data and explains each prediction.",
   },
@@ -71,6 +80,7 @@ export interface Project {
   title: string;
   summary: string;
   tech: string;
+  cover: CoverName;
   link?: { label: string; href: string };
 }
 
@@ -79,78 +89,73 @@ const GH = "https://github.com/CharmiPadh03";
 export const projects: Project[] = [
   {
     title: "Prompt-Injection Guard",
+    cover: "shield",
     summary: "A trained guard model checks every prompt and blocks injection attempts before they reach the LLM.",
     tech: "DistilBERT, FastAPI, Node.js, React",
     link: { label: "View code", href: `${GH}/Prompt-Injection-Prevention-Application` },
   },
   {
     title: "Traffic density",
+    cover: "road",
     summary: "Detects vehicles on Indian roads in real time and estimates how congested each road is.",
     tech: "YOLOv5, FastAPI, React",
     link: { label: "View code", href: `${GH}/TrafficEye` },
   },
   {
     title: "VoiceScript Studio",
+    cover: "voice",
     summary: "Turns audio and video from YouTube, Drive or a file into structured transcripts and translations.",
     tech: "FastAPI, React",
     link: { label: "Open live app", href: "https://voicescript-studio.vercel.app" },
   },
   {
     title: "Entropy",
+    cover: "outlier",
     summary: "A multi-step pipeline that flags fraudulent transactions in real time. Built for InnovAItion.",
     tech: "XGBoost, LSTM",
   },
   {
     title: "ParkVue",
+    cover: "hexes",
     summary: "Parking analysis on a hexagonal map grid, with predictions that explain themselves.",
     tech: "Python, Uber H3, explainable AI",
   },
   {
     title: "PortOS",
+    cover: "windows",
     summary: "A portfolio platform with its own admin dashboard, API keys and analytics.",
     tech: "Node.js, React",
     link: { label: "View code", href: `${GH}/Portfolio.admin` },
   },
 ];
 
-/** `from` and `to` place each bar on the timeline, in decimal years. */
 export const experience = [
   {
     period: "2025 to present",
-    from: 2025,
-    to: 2027,
     org: "Students Research Lab, KSV",
     role: "Student researcher",
     detail: "Interdisciplinary AI and machine learning research with faculty and fellow students.",
   },
   {
     period: "Dec 2025 to May 2026",
-    from: 2025.92,
-    to: 2026.42,
     org: "Institute for Plasma Research",
     role: "AI/ML project intern",
     detail: "Built offline reinforcement learning algorithms that learn from data already collected, without live trial and error. Improved training stability when data is scarce.",
   },
   {
     period: "May to June 2025",
-    from: 2025.37,
-    to: 2025.46,
     org: "Reliance Industries",
     role: "AI/ML intern",
     detail: "Predicted the remaining life of gasifier refractory bricks from plant and lab data, using CNN-LSTM models with attention.",
   },
   {
     period: "Aug 2024 to Jan 2025",
-    from: 2024.58,
-    to: 2025.08,
     org: "IEEE LDRP-ITR Student Branch",
     role: "Digital and design committee",
     detail: "Designed digital and print material for student branch events.",
   },
   {
     period: "2023 to 2027",
-    from: 2023.5,
-    to: 2027.5,
     org: "LDRP Institute of Technology and Research, KSV",
     role: "B.E. in Computer Engineering",
     detail: "Gandhinagar, Gujarat.",
