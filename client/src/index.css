@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #fbf9f7;
-  --card: #ffffff;
   --ink: #17110f;
-  --muted: #625a57;
-  --line: #e6e1de;
-  --accent: #b3245f;
-  --accent-2: #e2702f;
+  --card: #ffffff;
+  --muted: color-mix(in oklab, var(--ink) 70%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 12%, var(--paper));
   --mark: #ffc53d;
   color-scheme: light;
 }
-
 [data-time="night"] {
-  --paper: #141012;
-  --card: #1d181a;
   --ink: #f6f1f0;
-  --muted: #b3a8a7;
-  --line: #342c2f;
+  --card: color-mix(in oklab, var(--ink) 7%, var(--paper));
+  color-scheme: dark;
+}
+
+/* Colour themes. The picker in Nav.tsx lists the same names. */
+:root,
+[data-palette="rose"] {
+  --paper: #fbf9f7;
+  --accent: #b3245f;
+  --accent-2: #e2702f;
+  --tone-1: #dd7898;
+  --tone-2: #eda06c;
+}
+[data-palette="rose"][data-time="night"] {
+  --paper: #141012;
   --accent: #f587ad;
   --accent-2: #f6a26b;
-  color-scheme: dark;
+  --tone-1: #b8557a;
+  --tone-2: #b8733f;
+}
+[data-palette="ocean"] {
+  --paper: #f7fafb;
+  --accent: #0b6796;
+  --accent-2: #0c8a86;
+  --tone-1: #4b96d6;
+  --tone-2: #45bdb2;
+}
+[data-palette="ocean"][data-time="night"] {
+  --paper: #0d1418;
+  --accent: #7cc6f2;
+  --accent-2: #6fd6cb;
+  --tone-1: #2f79b0;
+  --tone-2: #2b8f88;
+}
+[data-palette="forest"] {
+  --paper: #f9faf5;
+  --accent: #2d6a39;
+  --accent-2: #8f6a0c;
+  --tone-1: #62a66d;
+  --tone-2: #d0b04c;
+}
+[data-palette="forest"][data-time="night"] {
+  --paper: #10150f;
+  --accent: #98d49f;
+  --accent-2: #e0c469;
+  --tone-1: #45804e;
+  --tone-2: #8f7a34;
+}
+[data-palette="violet"] {
+  --paper: #faf9fd;
+  --accent: #6238bd;
+  --accent-2: #b83590;
+  --tone-1: #9279e3;
+  --tone-2: #e284bd;
+}
+[data-palette="violet"][data-time="night"] {
+  --paper: #13101b;
+  --accent: #bda6f7;
+  --accent-2: #f09bcf;
+  --tone-1: #6d54bd;
+  --tone-2: #a8518a;
+}
+[data-palette="mono"] {
+  --paper: #fafafa;
+  --accent: #2b2b2b;
+  --accent-2: #5c5c5c;
+  --tone-1: #8d8d8d;
+  --tone-2: #b9b9b9;
+}
+[data-palette="mono"][data-time="night"] {
+  --paper: #111111;
+  --accent: #e8e8e8;
+  --accent-2: #bdbdbd;
+  --tone-1: #707070;
+  --tone-2: #525252;
 }
 
 @theme inline {
@@ -56,6 +120,15 @@ body {
 }
 
 @layer components {
+  .cover {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--tone-1) 42%, black), color-mix(in oklab, var(--tone-1) 92%, black));
+  }
+  li:nth-child(3n + 2) .cover {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--tone-2) 42%, black), color-mix(in oklab, var(--tone-2) 88%, black));
+  }
+  li:nth-child(3n) .cover {
+    background: linear-gradient(135deg, color-mix(in oklab, var(--tone-1) 45%, black), color-mix(in oklab, var(--tone-2) 88%, black));
+  }
   .serif {
     font-family: "Instrument Serif", Georgia, serif;
     font-weight: 400;

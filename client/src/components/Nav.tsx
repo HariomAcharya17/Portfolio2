@@ -20,30 +20,86 @@ function useActiveSection() {
   return active;
 }
 
-function ThemeToggle() {
-  const [night, setNight] = useState(() => document.documentElement.dataset.time === "night");
+/** Names match the `data-palette` rules in index.css. */
+const PALETTES = [
+  { id: "rose", name: "Rose", dots: ["#dd7898", "#eda06c"] },
+  { id: "ocean", name: "Ocean", dots: ["#4b96d6", "#45bdb2"] },
+  { id: "forest", name: "Forest", dots: ["#62a66d", "#d0b04c"] },
+  { id: "violet", name: "Violet", dots: ["#9279e3", "#e284bd"] },
+  { id: "mono", name: "Mono", dots: ["#5c5c5c", "#b9b9b9"] },
+];
+const TIMES = [
+  { id: "day", name: "Light" },
+  { id: "night", name: "Dark" },
+];
 
-  function toggle() {
-    const next = night ? "day" : "night";
-    document.documentElement.dataset.time = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      // Storage can be blocked; the switch still works for this visit.
-    }
-    setNight(!night);
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage can be blocked; the choice still works for this visit.
+  }
+}
+
+function Dots({ colors }: { colors: string[] }) {
+  return (
+    <span aria-hidden="true" className="flex">
+      <span className="size-4 rounded-full" style={{ background: colors[0] }} />
+      <span className="-ml-1.5 size-4 rounded-full" style={{ background: colors[1] }} />
+    </span>
+  );
+}
+
+function ThemePicker() {
+  const root = document.documentElement;
+  const [palette, setPalette] = useState(root.dataset.palette ?? "rose");
+  const [time, setTime] = useState(root.dataset.time ?? "day");
+
+  function pickPalette(id: string) {
+    root.dataset.palette = id;
+    save("palette", id);
+    setPalette(id);
+  }
+  function pickTime(id: string) {
+    root.dataset.time = id;
+    save("theme", id);
+    setTime(id);
   }
 
   return (
-    <button type="button" onClick={toggle} aria-label={night ? "Switch to light" : "Switch to dark"} className="icon-btn">
-      <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
-        {night ? (
-          <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.500 4.900l1.400-1.400 2.900 2.900-1.400 1.400zM16.200 17.600l1.400-1.400 2.900 2.900-1.400 1.400zM3.500 19.100l2.900-2.900 1.400 1.400-2.900 2.900zM16.200 6.400l2.900-2.900 1.400 1.400-2.900 2.900z" />
-        ) : (
-          <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" />
-        )}
-      </svg>
-    </button>
+    <>
+      <button type="button" popoverTarget="themes" className="ml-2 flex min-h-11 cursor-pointer items-center gap-2">
+        <Dots colors={["var(--tone-1)", "var(--tone-2)"]} />
+        Theme
+      </button>
+      <div
+        id="themes"
+        popover="auto"
+        className="fixed top-16 right-5 left-auto m-0 w-56 rounded-xl border border-line bg-paper p-4 text-ink shadow-xl md:right-10"
+      >
+        <fieldset>
+          <legend className="mb-1 text-sm text-muted">Colour</legend>
+          {PALETTES.map((p) => (
+            <label key={p.id} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 has-checked:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">
+              <input type="radio" name="palette" value={p.id} checked={palette === p.id} onChange={() => pickPalette(p.id)} className="sr-only" />
+              <Dots colors={p.dots} />
+              {p.name}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="mt-3 border-t border-line pt-3">
+          <legend className="sr-only">Brightness</legend>
+          <div className="grid grid-cols-2 gap-1">
+            {TIMES.map((t) => (
+              <label key={t.id} className="flex min-h-10 cursor-pointer items-center justify-center rounded-md has-checked:bg-line has-focus-visible:outline-2 has-focus-visible:outline-accent">
+                <input type="radio" name="time" value={t.id} checked={time === t.id} onChange={() => pickTime(t.id)} className="sr-only" />
+                {t.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    </>
   );
 }
 
@@ -93,7 +149,7 @@ export default function Nav({ moving, onToggleMotion }: { moving: boolean; onTog
               <path d={moving ? "M9 6v12M15 6v12" : "M8 5.500v13l10-6.500z"} />
             </svg>
           </button>
-          <ThemeToggle />
+          <ThemePicker />
           <button
             type="button"
             aria-expanded={open}

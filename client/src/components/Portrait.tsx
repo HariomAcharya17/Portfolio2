@@ -71,8 +71,8 @@ export default function Portrait({ moving }: { moving: boolean }) {
     >
       <defs>
         <linearGradient id="me-sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f9b6c6" />
-          <stop offset="1" stopColor="#f6a56f" />
+          <stop offset="0" stopColor="color-mix(in oklab, var(--tone-1) 58%, white)" />
+          <stop offset="1" stopColor="color-mix(in oklab, var(--tone-2) 85%, white)" />
         </linearGradient>
         <linearGradient id="me-hair" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#24150f" />

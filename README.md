@@ -27,11 +27,12 @@ Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CS
         ├── data.ts             # all site content
         ├── index.css           # light and dark theme tokens
         └── components/         # Nav, Work, Awards, Portrait, plus Mosaic (the
-                                #   figures behind the page) and Cover (typed pictures)
+                                #   network behind the page) and Cover (typed pictures)
 ```
 
 The app is a single page with anchor navigation (`#research`, `#projects`, …). There is
-no router. The theme follows the visitor's system setting until they use the switch. The pause
+no router. Visitors can pick one of five colour themes, light or dark; until they do, light or dark
+follows their system setting. Theme colours are at the top of `src/index.css`. The pause
 button in the menu stops every automatic movement.
 
 ## Getting started

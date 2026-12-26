@@ -19,10 +19,11 @@
     <script>
       // Set the theme before first paint so the page never flashes the wrong one.
       (function () {
-        var saved = null;
-        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var saved = null, palette = null;
+        try { saved = localStorage.getItem("theme"); palette = localStorage.getItem("palette"); } catch (e) {}
         var night = saved ? saved === "night" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.time = night ? "night" : "day";
+        document.documentElement.dataset.palette = palette || "rose";
       })();
     </script>
   </head>
