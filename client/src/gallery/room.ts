@@ -14,6 +14,7 @@ import type { Hologram } from "./holograms";
 import { createKit, createSupplies } from "./office";
 import { SHEET, createManuscript, firstPage, innerPage } from "./papers";
 import type { Manuscript } from "./papers";
+import { createSculpture, createSlats } from "./kinetic";
 import { createSitter } from "./sitter";
 import { createTiles } from "./tiles";
 import { rooms, stops } from "./works";
@@ -495,7 +496,7 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
     const x = axis(r);
     for (const o of [block(r, m, [x - half, x - w / 2], [b, b + high], [z, z - 0.3]), block(r, m, [x + w / 2, x + half], [b, b + high], [z, z - 0.3]), block(r, m, [x - w / 2, x + w / 2], [b + h, b + high], [z, z - 0.3])]) o.castShadow = false;
     for (const s of [-1, 1]) block(r, gold, [x + s * (w / 2 - 0.02), x + s * (w / 2 + 0.1)], [b, b + h + 0.1], [z + 0.05, z - 0.35]);
-    block(r, gold, [x - w / 2 - 0.1, x + w / 2 + 0.1], [b + h, b + h + 0.12], [z + 0.05, z - 0.35]);
+    block(r, gold, [x - w / 2 - 0.1, x + w / 2 + 0.1], [b + h - 0.015, b + h + 0.12], [z + 0.05, z - 0.35]);
   }
   /** A wall across the way with a double door; `r` is the room in front of it. */
   function doorway(r: number, m: THREE.Material, leaf: THREE.Material, z: number, half: number, high: number, sign: string) {
@@ -584,6 +585,7 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
       map.needsUpdate = true;
       renderer.initTexture(map);
     });
+    return o;
   }
   const title = (i: number, g: THREE.Group, y: number, z: number, width: number, { center = false, figure = false, pane = false, color = "#ffffff", x = 0 } = {}) => {
     const work = stops[i].work!;
@@ -653,7 +655,7 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
     block(0, gold, [left, right], [H - 0.46, H - 0.43], [WALL, WALL + 0.07]);
     block(0, gold, [left, right], [H - 0.3, H - 0.27], [WALL, WALL + 0.16]);
     for (const x of [arch[0] - 0.08, arch[1] + 0.08]) block(0, gold, [x - 0.07, x + 0.07], [0, 3.33], [WALL + 0.05, WALL - 0.42]);
-    block(0, gold, [arch[0] - 0.15, arch[1] + 0.15], [3.25, 3.37], [WALL + 0.05, WALL - 0.42]);
+    block(0, gold, [arch[0] - 0.15, arch[1] + 0.15], [3.23, 3.37], [WALL + 0.05, WALL - 0.42]);
 
     // Name, bench and Charmi.
     const name = print(0, lettering(0, true), 3.5, 2.392);
@@ -715,7 +717,7 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
     lotus.rotation.x = -Math.PI / 2;
     lotus.scale.setScalar(2.05);
     lotus.receiveShadow = true;
-    const sign = doorway(0, well, walnut, LANDING, 1.6, 7.2, rooms[1].heading);
+    const sign = doorway(0, well, walnut, LANDING, 1.6, 7.3, rooms[1].heading);
     sign.o.position.set(AXIS, LOW + DOOR.h + 0.42, LANDING + 0.03);
     inks.push({ m: sign.m, r: 0 });
   }
@@ -1175,51 +1177,21 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
     kit.at(EAST - 3.2, LOW, z1 + 0.35, 0, () => kit.planter(1.3, 2));
   }
 
-  /* ---------- Experience: stone, steel and a ring of plasma ---------- */
+  /* ---------- Experience: a moving sculpture, and photos on turning slats ---------- */
 
-  const uPlasma = { uTime: { value: 0 } };
+  const sculpture = createSculpture(phone ? 19 : 27, PLAN[3].high - 3.85, (m) => lit(m), keep);
+  const boards: { slats: ReturnType<typeof createSlats>; grow: number; at: THREE.Vector3 }[] = [];
   {
     const clay = shell("#e8cabf", 3, PLAN[3].wide / 2, LOW, PLAN[3].high, EAST);
-    portal(3, clay, ENDS[3][0], PLAN[3].wide / 2, PLAN[3].high, 2.8, 3.1);
+    // A little further back than the library's own wall, so the two never share a surface.
+    portal(3, clay, ENDS[3][0] - 0.012, PLAN[3].wide / 2, PLAN[3].high, 2.8, 3.1);
     const { wide, high, z0, z1 } = hall(3, clay, supplies.m.white, lit(new S({ map: marble("#dcc6bb", "#b08e82"), roughness: 0.25, envMap: around.texture, envMapIntensity: 0.03 }), { mirror: shineLow }), 1.8, lacquer, INK);
     panels(3, 9, 1.4, 0.6, [-0.3, 0.3]);
-    const zr = z0 - 9;
-    const yr = LOW + 1.85;
-    const plasma = keep(
-      new THREE.ShaderMaterial({
-        uniforms: uPlasma,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vE; void main() { vUv = uv; vec4 e = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vE = -e.xyz; gl_Position = projectionMatrix * e; }",
-        fragmentShader: /* glsl */ `
-          uniform float uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vE;
-          float wave(vec2 p) { return sin(p.x * 31.4159 + sin(p.y * 12.566 + uTime * 1.7) * 1.4 + uTime * 2.3) * 0.5 + 0.5; }
-          void main() {
-            // Field lines wind around the ring.
-            vec2 p = vec2(vUv.x + vUv.y / 3.0, vUv.y);
-            float a = wave(vec2(p.x * 1.0, p.y)) * 0.5 + wave(vec2(-vUv.x * 2.0 + vUv.y, vUv.y * 2.0)) * 0.35 + pow(wave(p * vec2(4.0, 1.0)), 5.0) * 0.8;
-            float core = pow(abs(dot(normalize(vN), normalize(vE))), 1.4);
-            vec3 c = mix(vec3(0.95, 0.22, 0.42), vec3(1.0, 0.62, 0.28), a) * (0.35 + a) + vec3(0.5, 0.4, 0.9) * (1.0 - core) * 0.4;
-            gl_FragColor = vec4(c * 1.05, (0.45 + 0.5 * core) * (0.55 + 0.45 * a));
-          }`,
-      }),
-    );
-    mesh(3, keep(new THREE.TorusGeometry(1.78, 0.17, 28, 160)), plasma, EAST, yr, zr, false);
-    const thin = mesh(3, keep(new THREE.TorusGeometry(1.78, 0.07, 16, 160)), plasma, EAST, yr, zr, false);
-    thin.name = "core";
-    // Steel vessel behind it and the coils around it.
-    mesh(3, keep(new THREE.TorusGeometry(2.12, 0.07, 16, 120)), steel, EAST, yr, zr + 0.24);
-    mesh(3, keep(new THREE.TorusGeometry(2.12, 0.07, 16, 120)), steel, EAST, yr, zr - 0.24);
-    const COILS = 18;
-    copies(3, keep(new THREE.TorusGeometry(0.33, 0.045, 12, 40)), brass, COILS, (o, i) => {
-      const a = ((i + 0.5) / COILS) * Math.PI * 2;
-      o.position.set(EAST + Math.cos(a) * 1.78, yr + Math.sin(a) * 1.78, zr);
-      o.rotation.set(Math.PI / 2, 0, 0);
-      o.rotation.order = "ZXY";
-      o.rotation.z = a;
-    }, true);
-    for (const s of [-1, 1]) block(3, supplies.m.white, [EAST + s * 1.95, EAST + s * 2.5], [LOW, LOW + 1.1], [zr + 0.35, zr - 0.35]);
+    // The sculpture hangs over the way in; a brass circle in the floor marks its place.
+    const zr = z0 - 7.4;
+    sculpture.group.position.set(EAST, LOW + 3.85, zr);
+    groups[3].add(sculpture.group);
+    for (const r of [2.3, 2.42]) mesh(3, keep(new THREE.RingGeometry(r, r + (r > 2.4 ? 0.012 : 0.035), 128)), supplies.m.rose, EAST, LOW + 0.004, zr, false).rotation.x = -Math.PI / 2;
     // Columns with a slit of light.
     const ember = keep(new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff3e2").multiplyScalar(1.2) }));
     const n = Math.round((z0 - z1) / 3.4);
@@ -1232,7 +1204,7 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
       o.position.set(EAST + (i % 2 ? 1 : -1) * (wide / 2 - 0.41), LOW + high / 2, z0 - (Math.floor(i / 2) + 0.5) * step);
       o.scale.set(0.012, high - 0.8, 0.03);
     });
-    hang(3, 4.75, 5);
+    hang(3, 2.8, 9.1);
     rooms[3].carved.forEach((t) => carve(3, t, EAST, LOW + 3.85, z1 + 0.03, 0, "#8a6420"));
     for (let k = 0; k < 6; k++) lamp(3, EAST + (k % 2 ? 1 : -1) * (wide / 2), LOW + 2.3, z0 - Math.round(((Math.floor(k / 2) + 0.5) * n) / 3) * step, k % 2 ? -Math.PI / 2 : Math.PI / 2, { power: 0.42, tint: "#ffe9d0" });
 
@@ -1247,7 +1219,10 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
       const h = w / work.shape;
       const { g, add } = exhibit(i, x, LOW + 1.68, z, -s * 0.48, w, h);
       add(cube, slab, 0, -0.09, -0.13, [w + 0.36, 3.18, 0.22]);
-      picture(i, add, w, h, 0.004, work.framed ? 0 : 0.35);
+      const slats = createSlats(phone ? 11 : 15, w, h, keep);
+      const photo: THREE.Mesh = picture(i, add, 1, 1, -0.018, work.framed ? 0 : 0.35, slats.geometry);
+      photo.material = [photo.material as THREE.Material, supplies.m.blush, supplies.m.rose];
+      boards.push({ slats, grow: 0, at: g.position });
       for (const d of [-1, 1]) {
         add(cube, brass, 0, (d * (h + 0.02)) / 2, -0.005, [w + 0.04, 0.02, 0.035]);
         add(cube, brass, (d * (w + 0.02)) / 2, 0, -0.005, [0.02, h + 0.04, 0.035]);
@@ -1802,7 +1777,16 @@ export function createRoom(canvas: HTMLCanvasElement, night: boolean, moving: bo
         p.label.opacity = smoothstep(p.grow, 0.4, 0.85);
       }
     if (groups[2].visible) orrery.children.forEach((o, k) => (o.rotation.z = clock * (0.32 - k * 0.07)));
-    uPlasma.uTime.value = clock;
+    if (groups[3].visible) {
+      const { position } = sculpture.group;
+      sculpture.update(clock, from.x - position.x, from.z - position.z);
+      for (const p of boards) {
+        const ahead = from.z - p.at.z;
+        const want = Number(ahead > -1 && ahead < 5.2);
+        p.grow = still ? 1 : clamp(p.grow + (want ? 0.42 : -0.6) * frameTime, 0, 1);
+        p.slats.turn(p.grow);
+      }
+    }
     if (groups[5].visible) garden.update(clock, dark);
   }
 

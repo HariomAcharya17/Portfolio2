@@ -42,7 +42,7 @@ Charmi's photo is `client/public/charmi.jpg`. The drawn version in `src/story/gi
 
 The home page is a walk through six 3D rooms (three.js). Scrolling moves the visitor from the salon,
 down the stairs and through the doors: holograms for projects, each in front of its own scene, a library
-with printed papers for research, a plasma ring for experience, certificates that close out of small tiles,
+with printed papers for research, a moving sculpture of hanging spheres for experience, certificates that close out of small tiles,
 and a garden for contact, where Charmi works and drinks coffee. Wall lamps can be clicked.
 Browsers without WebGL get a plain list. The rooms are in `src/gallery/room.ts`, the project scenes
 in `src/gallery/booths.ts`, the office objects in `src/gallery/office.ts`, the holograms in
