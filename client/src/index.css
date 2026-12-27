@@ -1166,7 +1166,7 @@ button.hall-key:hover span {
 
 /*
  * Scroll effects. Reveal.tsx marks each block as below, in, or above the screen;
- * each page uses a different way of arriving and leaving. They are off for visitors who ask for less movement.
+ * each page uses a different way of arriving and leaving. The pause button turns them off.
  */
 [data-motion="on"] {
   .fx {
