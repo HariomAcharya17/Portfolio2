@@ -25,7 +25,7 @@ Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CS
         ├── App.tsx             # picks the page for the address
         ├── data.ts             # all site content
         ├── index.css           # colours, layout and scroll effects
-        ├── lib/                # router, settings (dark mode, movement), canvas helpers
+        ├── lib/                # router, settings (dark mode, pause), canvas helpers
         ├── components/         # Nav, Footer, CommandMenu, ...
         ├── hero/               # point clouds in the page headers
         ├── pages/              # one file per page, plus CaseStudy for each project
@@ -33,8 +33,8 @@ Personal portfolio site. React 19 + TypeScript + Vite 7, styled with Tailwind CS
         └── story/              # the animated day in the footer
 ```
 
-Every page has its own address, colour, header animation and scroll effect. Visitors who ask
-their system for less motion see the pages without automatic movement. Ctrl or ⌘ K opens the search.
+Every page has its own address, colour, header animation and scroll effect. The pause button in the menu stops every automatic movement, and visitors who ask
+their system for less motion start with it paused. Ctrl or ⌘ K opens the search.
 
 The figure on the bench in the gallery is modelled in `src/gallery/sitter.ts`.
 
