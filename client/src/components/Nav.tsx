@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { pages } from "../data";
 import { pageIdOf, usePath } from "../lib/router";
-import { toggleMotion, toggleNight, useMoving, useNight } from "../lib/settings";
+import { toggleNight, useNight } from "../lib/settings";
 import Link from "./Link";
 
 const icon = { viewBox: "0 0 24 24", className: "size-5", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -9,7 +9,6 @@ const icon = { viewBox: "0 0 24 24", className: "size-5", fill: "none", stroke: 
 export default function Nav({ onSearch }: { onSearch: () => void }) {
   const [open, setOpen] = useState(false);
   const current = pageIdOf(usePath());
-  const moving = useMoving();
   const night = useNight();
 
   const links = pages.map((p) => (
@@ -31,11 +30,6 @@ export default function Nav({ onSearch }: { onSearch: () => void }) {
           <svg {...icon}>
             <circle cx="11" cy="11" r="6.500" />
             <path d="M16 16l4.500 4.500" />
-          </svg>
-        </button>
-        <button type="button" onClick={toggleMotion} aria-label={moving ? "Pause movement" : "Play movement"} title={moving ? "Pause movement" : "Play movement"} className="icon-btn">
-          <svg {...icon}>
-            <path d={moving ? "M9 6v12M15 6v12" : "M8 5.500v13l10-6.500z"} />
           </svg>
         </button>
         <button type="button" onClick={toggleNight} aria-label={night ? "Switch to light mode" : "Switch to dark mode"} title={night ? "Light mode" : "Dark mode"} className="icon-btn">
