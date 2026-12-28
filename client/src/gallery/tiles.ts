@@ -55,8 +55,8 @@ export function createTiles(map: THREE.Texture, w: number, h: number, nx: number
         void main() {
           vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
           float shine = pow(max(dot(n, normalize(vec3(0.3, 0.75, 0.6))), 0.0), 14.0);
-          vec3 pearl = mix(vec3(0.8, 0.36, 0.52), vec3(0.4, 0.3, 0.82), 0.5 + 0.5 * n.x);
-          pearl = mix(pearl, vec3(0.95, 0.66, 0.3), 0.35 + 0.35 * n.y);
+          vec3 pearl = mix(vec3(0.6, 0.06, 0.4), vec3(0.16, 0.05, 0.62), 0.5 + 0.5 * n.x);
+          pearl = mix(pearl, vec3(0.95, 0.42, 0.14), 0.3 + 0.35 * n.y);
           vec3 loose = pearl * (0.6 + 0.4 * abs(n.z)) + shine * 1.1;
           vec3 c = gl_FrontFacing ? texture2D(uMap, vUv).rgb * 0.92 : pearl * 0.8;
           gl_FragColor = vec4(mix(loose, c, smoothstep(0.55, 0.97, vHome)) * uLight, 1.0);

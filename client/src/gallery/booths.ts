@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CoverName } from "../data";
+import { plasmaColor } from "./lab";
 import type { Kit, Supplies } from "./office";
 
 /*
@@ -164,7 +165,7 @@ export function createBooths(s: Supplies) {
         kit.scan("pens", 0.8, 0.753, -0.16, 0.4);
         kit.at(-0.15, 0, 0.85, PI - 0.5, () => kit.chair(m.blush));
       });
-      kit.at(X(2.02), 0, 0.42, 0, () => kit.purifier());
+      kit.at(X(2.02), 0, 0.42, 0, () => kit.node());
       kit.at(X(-1.35), 0, 0.42, 0, () => kit.green("lily", { r: 0.2, h: 0.42, size: 1.7 }));
       kit.at(X(1.95), 0, 1.5, 0, () => kit.green("calathea", { r: 0.18, h: 0.34, size: 1.7, pots: m.sage }));
     },
@@ -229,7 +230,7 @@ export function createBooths(s: Supplies) {
         kit.at(-0.5, 0.753, 0.16, 0.5, () => kit.mug());
       });
       kit.scan("camera", X(2.2), 2.95, 0.5, side * -0.6, 0.8);
-      kit.scan("extinguisher", X(2.15), 0, 1.35, side * -0.6, 0.8);
+      kit.at(X(2.1), 0, 1.35, side * -0.5, () => kit.node());
       kit.at(X(1.95), 0, 2.5, 0, () => kit.green("fern", { r: 0.2, h: 0.4, size: 0.8 }));
     },
     // Two cars, and the one sensor that watches both bays.
@@ -274,7 +275,7 @@ export function createBooths(s: Supplies) {
         kit.at(-0.25, 0, 0.88, PI + 0.4, () => kit.chair(m.sage));
       });
       kit.at(X(-1.3), 0, 0.45, 0, () => kit.green("lily", { r: 0.2, h: 0.42, size: 1.7, color: 1 }));
-      kit.at(X(2.1), 0, 1.35, side * -0.4, () => kit.purifier());
+      kit.at(X(2.1), 0, 1.35, side * -0.4, () => kit.node());
     },
     // A treated room for clean recordings.
     voice: ({ kit, side, screen, phone }) => {
@@ -318,7 +319,7 @@ export function createBooths(s: Supplies) {
         kit.at(0.1, 0, 0.9, PI - 0.4, () => kit.chair(m.fabric));
       });
       kit.at(X(1.95), 0, 0.5, 0, () => kit.green("calathea", { r: 0.2, h: 0.42, size: 1.9, pots: m.blush }));
-      kit.at(X(2.05), 0, 1.75, side * -0.4, () => kit.purifier());
+      kit.at(X(2.05), 0, 1.75, side * -0.4, () => kit.node());
     },
     // A model of a city on hexagons; the taller the cell, the busier its parking.
     hexes: ({ kit, side, screen, phone }) => {
@@ -336,7 +337,7 @@ export function createBooths(s: Supplies) {
           }
         }),
       });
-      const tones = [s.paint("#dfe8d8", 0.6), s.paint("#f0d3c6", 0.6), s.paint("#e3a4a6", 0.6), s.paint("#c0687c", 0.6)];
+      const tones = [0.12, 0.36, 0.6, 0.82].map((t) => s.paint(`#${plasmaColor(t).getHexString()}`, 0.5));
       kit.at(X(0.15), 0, 1.75, 0.2, () => {
         kit.put(kit.turned("drum", [[0, 0], [0.62, 0], [0.66, 0.03], [0.52, 0.74], [1.2, 0.79], [1.22, 0.83], [0, 0.83]]), m.white, [0, 0, 0]);
         for (let q = -3; q <= 3; q++)
@@ -380,9 +381,8 @@ export function createBooths(s: Supplies) {
       });
       kit.scan("cabinet", X(1.95), 0, 2.4, side * -PI / 2, 0.72);
       kit.scan("books", X(2.0), 0.49, 2.0, side * -PI / 2, 0.95);
-      kit.scan("bust", X(1.98), 0.49, 2.75, side * -PI / 2, 0.6);
       kit.at(X(-1.4), 0, 0.42, 0, () => kit.green("lily", { r: 0.2, h: 0.42, size: 1.7, color: 2 }));
-      kit.at(X(2.1), 0, 0.42, 0, () => kit.purifier());
+      kit.at(X(2.1), 0, 0.42, 0, () => kit.node());
     },
   };
 
