@@ -1,5 +1,6 @@
 import { awards, education, experience, pages, papers, projects } from "../data";
 import type { CoverName, Metric, Paper } from "../data";
+import { plasma } from "../lib/plasma";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -28,7 +29,7 @@ export interface Room {
   id: string;
   heading: string;
   lines: string[];
-  /** Small gilded lines high on the wall, spread over the room. */
+  /** Small lines high on the wall, spread over the room. */
   carved: string[];
   path: string;
   works: Work[];
@@ -64,7 +65,7 @@ const photo = (src: string) => async (c: Ctx, w: number, h: number) => {
 
 /** Her photo in a round opening cut into a cream mount. */
 async function portrait(c: Ctx, w: number, h: number) {
-  c.fillStyle = "#efe8db";
+  c.fillStyle = "#f1f1f4";
   c.fillRect(0, 0, w, h);
   const image = new Image();
   image.src = "/charmi.jpg";
@@ -86,11 +87,81 @@ async function portrait(c: Ctx, w: number, h: number) {
   c.beginPath();
   c.arc(w / 2, h / 2, r, 0, 7);
   c.stroke();
-  c.strokeStyle = "rgb(60 40 30 / 0.35)";
+  c.strokeStyle = "rgb(20 20 30 / 0.25)";
   c.lineWidth = w * 0.002;
   c.beginPath();
   c.arc(w / 2, h / 2, r - w * 0.004, 0, 7);
   c.stroke();
+}
+
+/**
+ * What a network sees: the picture of TrafficEye, with real filters run over it here. Above the
+ * input; below, upright edges, level edges, and their strength after max pooling.
+ */
+async function featureMaps(c: Ctx, w: number, h: number) {
+  c.fillStyle = "#0c0d10";
+  c.fillRect(0, 0, w, h);
+  const image = new Image();
+  image.src = "/gallery/works/road.jpg";
+  try {
+    await image.decode();
+  } catch {
+    return;
+  }
+  const pad = w * 0.028;
+  const top = { w: w - pad * 2, h: h * 0.56 };
+  const small = { w: (w - pad * 4) / 3, h: h - top.h - pad * 3 };
+  const cover = (to: Ctx, x: number, y: number, tw: number, th: number) => {
+    const k = Math.max(tw / image.width, th / image.height);
+    to.save();
+    to.beginPath();
+    to.rect(x, y, tw, th);
+    to.clip();
+    to.drawImage(image, x + (tw - image.width * k) / 2, y + (th - image.height * k) / 2, image.width * k, image.height * k);
+    to.restore();
+  };
+  cover(c, pad, pad, top.w, top.h);
+
+  const [nx, ny] = [220, Math.round((220 * small.h) / small.w)];
+  const sheet = document.createElement("canvas");
+  sheet.width = nx;
+  sheet.height = ny;
+  const s = sheet.getContext("2d", { willReadFrequently: true })!;
+  cover(s, 0, 0, nx, ny);
+  const data = s.getImageData(0, 0, nx, ny);
+  const grey = Float32Array.from({ length: nx * ny }, (_, i) => (data.data[i * 4] * 0.3 + data.data[i * 4 + 1] * 0.59 + data.data[i * 4 + 2] * 0.11) / 255);
+  const at = (x: number, y: number) => grey[Math.min(ny - 1, Math.max(0, y)) * nx + Math.min(nx - 1, Math.max(0, x))];
+  const sobel = (x: number, y: number, up: boolean) => {
+    let sum = 0;
+    for (const k of [-1, 0, 1]) sum += (k ? 1 : 2) * (up ? at(x + 1, y + k) - at(x - 1, y + k) : at(x + k, y + 1) - at(x + k, y - 1));
+    return sum;
+  };
+  const POOL = 8;
+  const maps: ((x: number, y: number) => number)[] = [
+    (x, y) => Math.abs(sobel(x, y, true)) * 0.75,
+    (x, y) => Math.abs(sobel(x, y, false)) * 0.75,
+    (() => {
+      const pooled = new Map<number, number>();
+      return (x: number, y: number) => {
+        const [px, py] = [Math.floor(x / POOL), Math.floor(y / POOL)];
+        const key = py * nx + px;
+        if (!pooled.has(key)) {
+          let most = 0;
+          for (let j = 0; j < POOL; j++) for (let i = 0; i < POOL; i++) most = Math.max(most, Math.hypot(sobel(px * POOL + i, py * POOL + j, true), sobel(px * POOL + i, py * POOL + j, false)));
+          pooled.set(key, most * 0.36);
+        }
+        return pooled.get(key)!;
+      };
+    })(),
+  ];
+  maps.forEach((map, m) => {
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++) plasma(Math.min(0.97, map(x, y))).forEach((v, k) => (data.data[(y * nx + x) * 4 + k] = v * 255));
+    s.putImageData(data, 0, 0);
+    c.imageSmoothingEnabled = m < 2;
+    c.drawImage(sheet, pad + m * (small.w + pad), top.h + pad * 2, small.w, small.h);
+  });
+  c.imageSmoothingEnabled = true;
 }
 
 /** The first page of her resume, set from the same data as the site. */
@@ -109,8 +180,8 @@ function resume(c: Ctx, w: number, h: number) {
   line("Machine learning researcher and computer engineering student", 2.9, 400, "#6b625c");
   const part = (title: string, rows: [string, string][]) => {
     y += 8 * u;
-    line(title, 3.6, 600, "#8a6124");
-    c.fillStyle = "#d8c7a6";
+    line(title, 3.6, 600, "#6e2fb0");
+    c.fillStyle = "#d4d5da";
     c.fillRect(8 * u, y + 1.6 * u, 84 * u, 0.25 * u);
     y += 1.4 * u;
     for (const [a, b] of rows) {
@@ -145,7 +216,7 @@ export const rooms: Room[] = [
   {
     id: "about",
     heading: "Charmi Padh",
-    carved: ["Created by Charmi Padh", "Vision, speech and AI safety"],
+    carved: ["Forward pass", "Vision, speech and AI safety"],
     lines: ["Machine learning researcher.", "Builds AI that sees, learns and protects."],
     path: "/about",
     works: [
@@ -160,18 +231,18 @@ export const rooms: Room[] = [
       },
       {
         title: "Machines that see",
-        note: "Computer vision",
+        note: "Input, edges and activations",
         text: "Does the model still work on data it has never seen? That question runs through all of my research.",
         link: { label: "See my research", href: "/research" },
         shape: 1.3,
-        paint: fullPhoto("eye"),
+        paint: featureMaps,
       },
     ],
   },
   {
     id: "projects",
     heading: "Projects",
-    carved: ["Created by Charmi Padh", "Tested on data it has never seen", "Vision, speech and the edge", "Created by Charmi Padh"],
+    carved: ["Two encoders, one decision", "Tested on Indian roads", "Fails closed", "One sensor, two slots"],
     lines: [blurb("projects")],
     path: "/projects",
     works: projects.map((p) => ({
@@ -238,7 +309,7 @@ export const rooms: Room[] = [
   {
     id: "contact",
     heading: "Say hello",
-    carved: ["Created by Charmi Padh"],
+    carved: ["Open to research and internships"],
     lines: [blurb("contact")],
     path: "/contact",
     works: [
@@ -266,7 +337,7 @@ export interface Stop {
 export const stops: Stop[] = rooms.flatMap((room, r) => {
   const next = rooms[r + 1];
   const on = `To ${next?.heading}`;
-  const ways: Record<string, string[]> = { about: ["To the stairs", "Down the stairs", on], research: ["Behind the books", "Through the passage", on], contact: [room.heading, "Charmi, working outside"] };
+  const ways: Record<string, string[]> = { about: ["To the stairs", "Gradient descent", on], research: ["Behind the archive", "Through the passage", on], contact: [room.heading, "Charmi, working outside"] };
   const way = ways[room.id] ?? [on];
   return [{ room: r, number: 0 }, ...room.works.map((work) => ({ room: r, work, number: 0 })), ...way.map((passage) => ({ room: r, number: 0, passage }))];
 });

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { plasmaColor } from "./lab";
 
 type Keep = <T extends { dispose: () => void }>(x: T) => T;
 type Lit = (m: THREE.MeshStandardMaterial) => THREE.Material;
@@ -46,17 +47,17 @@ export function createSculpture(n: number, top: number, lit: Lit, keep: Keep) {
   const gap = SPAN / (n - 1);
   const count = n * n;
   const ball = keep(new THREE.IcosahedronGeometry(gap * 0.29, 3));
-  const metal = lit(keep(new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 0.35, roughness: 0.24, envMapIntensity: 1.1 })));
+  const metal = lit(keep(new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 0.55, roughness: 0.2, envMapIntensity: 1.5 })));
   const balls = keep(new THREE.InstancedMesh(ball, metal, count * 2));
   balls.frustumCulled = false;
   const threads = new Float32Array(count * 6);
   const lines = keep(new THREE.BufferGeometry());
   lines.setAttribute("position", new THREE.BufferAttribute(threads, 3));
-  const wires = new THREE.LineSegments(lines, keep(new THREE.LineBasicMaterial({ color: "#7d6a68", transparent: true, opacity: 0.2, depthWrite: false })));
+  const wires = new THREE.LineSegments(lines, keep(new THREE.LineBasicMaterial({ color: "#80838c", transparent: true, opacity: 0.2, depthWrite: false })));
   wires.frustumCulled = false;
   group.add(balls, wires);
 
-  const [berry, rose, gold, tone] = ["#8f2f5b", "#d98a92", "#dba45c", "#fff"].map((c) => new THREE.Color(c));
+  const tone = new THREE.Color();
   const place = new THREE.Matrix4();
   const spots: { x: number; z: number; wait: number }[] = [];
   for (let i = 0; i < count; i++) {
@@ -64,7 +65,7 @@ export function createSculpture(n: number, top: number, lit: Lit, keep: Keep) {
     const z = (Math.floor(i / n) / (n - 1) - 0.5) * SPAN;
     spots.push({ x, z, wait: Math.hypot(x, z) / 3.1 });
     const k = clamp((x + z * 0.45) / 5.4 + 0.5, 0, 1);
-    tone.copy(berry).lerp(rose, Math.min(1, k * 2)).lerp(gold, Math.max(0, k * 2 - 1));
+    tone.copy(plasmaColor(0.08 + k * 0.8));
     for (const d of [0, 1]) {
       balls.setMatrixAt(i * 2 + d, place.makeTranslation(x, 0, z));
       balls.setColorAt(i * 2 + d, tone);

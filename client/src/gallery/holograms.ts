@@ -7,7 +7,7 @@ import * as THREE from "three";
 export interface Hologram {
   group: THREE.Group;
   /** `grow` runs from 0 (off) to 1 (complete). */
-  update: (time: number, grow: number) => void;
+  update: (time: number, grow: number, dark: number) => void;
 }
 
 const LILAC = "#7443ff";
@@ -43,7 +43,7 @@ const vertex = /* glsl */ `
   }`;
 const fragment = /* glsl */ `
   uniform vec3 uColor;
-  uniform float uTime, uTop, uGrow, uKind, uAlpha;
+  uniform float uTime, uTop, uGrow, uKind, uAlpha, uDark;
   varying vec3 vNormal2;
   varying vec3 vEye;
   varying float vHigh;
@@ -62,7 +62,9 @@ const fragment = /* glsl */ `
     // A bright line where it is being drawn, and a slow scan once it is complete.
     float edge = exp(above * 40.0) * (1.0 - smoothstep(0.96, 1.0, uGrow));
     float scan = exp(-abs(fract(vHigh * 0.45 - uTime * 0.09) - 0.5) * 60.0);
-    gl_FragColor = vec4(uColor * vTint * (1.0 + 2.5 * edge + 0.6 * scan), min(1.0, a * (1.0 + 2.0 * edge)));
+    // Light on dark at night, tinted glass by day.
+    vec3 tint = mix(uColor * vTint, uColor * vTint * 1.7 + 0.1, uDark);
+    gl_FragColor = vec4(tint * (1.0 + 2.5 * edge + 0.6 * scan), min(1.0, a * (1.0 + 2.0 * edge)));
   }`;
 
 type Bench = ReturnType<typeof bench>;
@@ -70,7 +72,7 @@ type Bench = ReturnType<typeof bench>;
 /** Tools for one hologram; everything made here shares its growth and clock. */
 function bench(keep: <T extends { dispose: () => void }>(x: T) => T, floor: number) {
   const group = new THREE.Group();
-  const shared = { uTime: { value: 0 }, uTop: { value: floor }, uGrow: { value: 0 } };
+  const shared = { uTime: { value: 0 }, uTop: { value: floor }, uGrow: { value: 0 }, uDark: { value: 0 } };
   const paint = (color: string, kind: number, alpha: number, size = 0) =>
     keep(
       new THREE.ShaderMaterial({
@@ -312,7 +314,8 @@ export function createHologram(name: string, floor: number, keep: <T extends { d
   const move = (BUILDS[name] ?? BUILDS.windows)(b);
   return {
     group: b.group,
-    update: (time, grow) => {
+    update: (time, grow, dark) => {
+      b.shared.uDark.value = dark;
       b.shared.uTime.value = time;
       b.shared.uGrow.value = grow;
       b.shared.uTop.value = floor - 0.02 + grow * (TALL + 0.05);

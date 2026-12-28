@@ -4,13 +4,13 @@ import type { ShapeName } from "./shapes";
 
 /** Three colours per shape, from its quiet parts to its bright ones. */
 const COLORS: Record<ShapeName, [string, string, string]> = {
-  eye: ["#ff93a4", "#ffc9b0", "#fff0ea"],
-  network: ["#d08cf0", "#ffb0d0", "#fff0f8"],
-  atom: ["#9d8cff", "#e0a6ff", "#ffd3ea"],
-  stairs: ["#ff6f7d", "#ffb08a", "#ffeedd"],
-  medal: ["#c792ff", "#ffb3c8", "#fff0d8"],
-  skyline: ["#f08fb0", "#ffc4b4", "#fff2ee"],
-  globe: ["#8fd49a", "#ffb4cc", "#ffffff"],
+  eye: ["#6a4dff", "#c77dff", "#ffd9f2"],
+  network: ["#7a3cff", "#f06bc4", "#ffe3c2"],
+  atom: ["#5b4dff", "#b68cff", "#ffe0f5"],
+  stairs: ["#a03cf0", "#ff7fa0", "#ffe2b8"],
+  medal: ["#b03ad8", "#ff8c86", "#ffe7b0"],
+  skyline: ["#7a3cff", "#e87cd0", "#ffe6d2"],
+  globe: ["#7446f0", "#ff7fb8", "#fff0dd"],
 };
 /** A resting tilt, so flat and deep shapes both read well. */
 const TILT: Record<ShapeName, [number, number]> = { eye: [0, -0.22], network: [0.1, -0.45], atom: [0.15, -0.3], stairs: [0.24, 0], medal: [0, -0.35], skyline: [0.2, -0.45], globe: [0.2, 0] };

@@ -32,21 +32,21 @@ export function createSupplies(lit: Lit, keep: Keep, wood: THREE.Texture, sharp:
     return t;
   };
   const m = {
-    white: paint("#f4f1ee", 0.42),
-    pearl: paint("#e6e0dd", 0.5),
-    blush: paint("#dcb3b0", 0.55),
-    sage: paint("#a9b9a0", 0.55),
-    oak: lit(new S({ map: wood, color: "#fff2e2", roughness: 0.55, envMapIntensity: 0.6 })),
+    white: paint("#f4f4f6", 0.36),
+    pearl: paint("#e3e4e8", 0.42),
+    blush: paint("#9fa2ab", 0.5),
+    sage: paint("#bbbec5", 0.5),
+    oak: lit(new S({ map: wood, color: "#ecdcc8", roughness: 0.5, envMapIntensity: 0.6 })),
     ink: paint("#1f2024", 0.4),
     rubber: paint("#2b2c30", 0.75),
     steel: paint("#c9ccd1", 0.28, 0.9, { envMapIntensity: 1.6 }),
-    rose: paint("#cfa08c", 0.3, 0.9, { envMapIntensity: 1.6 }),
+    rose: paint("#b6b9c1", 0.26, 0.95, { envMapIntensity: 1.6 }),
     fabric: paint("#8b8f99", 0.95),
     soil: paint("#3b2a20", 1),
     stem: paint("#5d7f45", 0.6),
     clay: paint("#c8917a", 0.85),
     coffee: paint("#3a1f12", 0.12),
-    light: keep(new THREE.MeshBasicMaterial({ color: new THREE.Color("#8fffd8").multiplyScalar(1.4) })),
+    light: keep(new THREE.MeshBasicMaterial({ color: new THREE.Color("#b9a4ff").multiplyScalar(1.5) })),
     pistil: paint("#f0c64a", 0.6),
     petal: [paint("#fbf7f0", 0.35, 0, { side: THREE.DoubleSide }), paint("#e88fa3", 0.32, 0, { side: THREE.DoubleSide }), paint("#d4475f", 0.3, 0, { side: THREE.DoubleSide })],
   };
@@ -54,9 +54,9 @@ export function createSupplies(lit: Lit, keep: Keep, wood: THREE.Texture, sharp:
     256,
     256,
     (c) => {
-      c.fillStyle = "#f2efec";
+      c.fillStyle = "#3a3c42";
       c.fillRect(0, 0, 256, 256);
-      c.fillStyle = "#4c4d52";
+      c.fillStyle = "#08090a";
       for (let y = 0; y < 16; y++)
         for (let x = 0; x < 16; x++) {
           c.beginPath();
@@ -66,22 +66,6 @@ export function createSupplies(lit: Lit, keep: Keep, wood: THREE.Texture, sharp:
     },
   );
   const mesh = paint("#ffffff", 0.5, 0, { map: holes });
-  const readout = keep(
-    new THREE.MeshBasicMaterial({
-      map: drawn(256, 256, (c) => {
-        c.fillStyle = "#17191d";
-        c.fillRect(0, 0, 256, 256);
-        c.textAlign = "center";
-        c.fillStyle = "#9ff5d5";
-        c.font = '600 104px "Geist", system-ui, sans-serif';
-        c.fillText("08", 128, 150);
-        c.font = '500 34px "Geist", system-ui, sans-serif';
-        c.fillStyle = "#d9e6e1";
-        c.fillText("PM2.5", 128, 200);
-      }),
-    }),
-  );
-
   /** The hood of a peace lily: a curved leaf shaped like a heart, tip up. */
   const hood = keep(new THREE.PlaneGeometry(1, 1, 10, 14));
   {
@@ -93,13 +77,15 @@ export function createSupplies(lit: Lit, keep: Keep, wood: THREE.Texture, sharp:
     }
     hood.computeVertexNormals();
   }
-  return { box, lathe, round, ring, paint, drawn, m, mesh, readout, hood };
+  return { box, lathe, round, ring, paint, drawn, m, mesh, hood };
 }
 export type Supplies = ReturnType<typeof createSupplies>;
 
 export type Flowering = "lily" | "calathea" | "fern" | "shrub";
 
-export function createKit(s: Supplies) {
+/** `bare` rooms get fewer plants, and none in flower. */
+export function createKit(s: Supplies, bare = false) {
+  let greens = 0;
   const { m } = s;
   const buckets = new Map<string, { g: THREE.BufferGeometry; m: THREE.Material; shadow: boolean; at: THREE.Matrix4[] }>();
   const places = new Map<Piece, Place[]>();
@@ -214,20 +200,13 @@ export function createKit(s: Supplies) {
 
   /* ---------- Air and green ---------- */
 
-  function purifier() {
-    put(block(0.27, 0.6, 0.27, 0.07), m.white, [0, 0.32, 0]);
-    put(block(0.25, 0.025, 0.25, 0.012), m.ink, [0, 0.012, 0]);
-    const face = shape("grille", () => {
-      const g = new THREE.CylinderGeometry(0.137, 0.137, 0.3, 40, 1, true);
-      const uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9, uv.getY(i) * 3.2);
-      return g;
-    });
-    put(face, s.mesh, [0, 0.21, 0], { shadow: false });
-    put(tube(0.115, 0.115, 0.01, 40), m.ink, [0, 0.622, 0]);
-    for (let i = 0; i < 14; i++) put(block(0.2 * Math.sqrt(1 - ((i - 6.5) / 7.2) ** 2), 0.012, 0.004, 0.002), m.pearl, [0, 0.629, -0.091 + i * 0.014], { shadow: false });
-    put(loop(0.121, 0.0035), m.light, [0, 0.622, 0], { turn: [Math.PI / 2, 0, 0], shadow: false });
-    put(shape("dial", () => new THREE.CircleGeometry(0.036, 32)), s.readout, [0, 0.5, 0.1365], { shadow: false });
+  /** A compute node: a slim perforated tower with a line of status light. */
+  function node() {
+    put(block(0.2, 0.66, 0.34, 0.03), m.ink, [0, 0.35, 0]);
+    put(block(0.22, 0.02, 0.36, 0.008), m.steel, [0, 0.01, 0]);
+    put(block(0.16, 0.52, 0.006, 0.003), s.mesh, [0, 0.38, 0.171], { shadow: false });
+    put(block(0.2, 0.006, 0.34, 0.002), m.steel, [0, 0.684, 0]);
+    put(block(0.16, 0.006, 0.006, 0.002), m.light, [0, 0.092, 0.171], { shadow: false });
   }
   function pot(r: number, h: number, material: THREE.Material = m.white) {
     put(turned(`pot${r},${h}`, [[0, 0], [r * 0.72, 0], [r * 0.78, 0.01], [r, h - 0.02], [r * 1.02, h], [r * 0.95, h], [r * 0.9, h - 0.05], [0, h - 0.05]]), material, [0, 0, 0]);
@@ -235,6 +214,10 @@ export function createKit(s: Supplies) {
   }
   /** A potted plant, with flowers for the lilies. */
   function green(kind: Flowering, { r = 0.17, h = 0.32, size = 1.4, blooms = kind === "lily" ? 6 : 0, color = 0, pots = m.white as THREE.Material } = {}) {
+    if (bare) {
+      if (greens++ % 3) return;
+      blooms = 0;
+    }
     pot(r, h, pots);
     scan(kind, kind === "lily" ? -0.05 : 0, h - 0.05, 0, rand() * TAU, size);
     if (kind === "calathea" || kind === "shrub") scan(kind, 0.02, h - 0.05, 0.02, rand() * TAU, size * 0.85);
@@ -253,6 +236,7 @@ export function createKit(s: Supplies) {
   }
   /** A long planter with herbs and shrubs. */
   function planter(w = 1.1, color = 1, pots: THREE.Material = m.white) {
+    if (bare) return;
     put(block(w, 0.4, 0.32, 0.02), pots, [0, 0.21, 0]);
     put(block(w - 0.05, 0.02, 0.27, 0.004), m.soil, [0, 0.405, 0], { shadow: false });
     const n = Math.round(w / 0.27);
@@ -282,6 +266,6 @@ export function createKit(s: Supplies) {
     return group;
   }
   const dispose = () => cache.forEach((g) => g.dispose());
-  return { put, at, scan, block, tube, turned, loop, shape, rand, desk, chair, monitor, keyboard, mug, headset, shelf, purifier, pot, green, planter, places, build, dispose };
+  return { put, at, scan, block, tube, turned, loop, shape, rand, desk, chair, monitor, keyboard, mug, headset, shelf, node, pot, green, planter, places, build, dispose };
 }
 export type Kit = ReturnType<typeof createKit>;
